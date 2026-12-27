@@ -1,5 +1,7 @@
 # v2go
 
+Website: **https://vtwogo.github.io/v2go/**
+
 A simple V2Ray and Xray client for Windows, macOS, Android and Android TV. One dark look on every device, country flags, and two cores: [v2fly/v2ray-core](https://github.com/v2fly/v2ray-core) 5.53.0, with [Xray](https://github.com/XTLS/Xray-core) 26.12.22 used automatically for REALITY and the other features v2fly does not have.
 
 ## Download
@@ -87,7 +89,7 @@ dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens ev
 | `src/V2Go.Core` | Reading links, building configs, running the cores, ping and subscriptions. Independent of the system |
 | `src/V2Go.App` | The app (Avalonia). The parts for each system are in `Platform` |
 | `src/V2Go.App/Languages` | The texts. A new language needs a file here, a line in `Strings.Languages` and a column in `src/V2Go.Core/countries.txt` |
-| `website` | The landing page, with no build step. Download links, the support address and the GitHub address are at the top of `main.js` |
+| `website` | The landing page, with no build step. Download links and the GitHub address are at the top of `main.js`. A push to `main` publishes it on GitHub Pages, with the support address from the `SUPPORT` secret |
 | `server` | User count, short codes and the statistics page, for Vercel ([guide](server/README.md)) |
 
 ## Licence
