@@ -76,6 +76,14 @@ public class TunnelTests
     }
 
     [Fact]
+    public void Mac_name_service_ignores_what_is_no_question()
+    {
+        if (!OperatingSystem.IsMacOS()) return;
+        foreach (var bad in (byte[][])[[], new byte[12], [.. new byte[12], 5, 1], [.. new byte[12], 200, .. new byte[20]]]) Assert.Null(HomeNames.AskMac(bad, "lo0"));
+        Assert.Null(HomeNames.AskMac([.. new byte[12], 1, (byte)'a', 0, 0, 1, 0, 1], "no-such-card"));
+    }
+
+    [Fact]
     public async Task Relay_without_password_passes_packets_unchanged()
     {
         using var server = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
@@ -137,7 +145,7 @@ public class TunnelTests
                 await homeServer.SendAsync(a, q.RemoteEndPoint);
             }
         });
-        using var home = new HomeNames(() => (IPAddress.Loopback, "lo0"), ((IPEndPoint)homeServer.Client.LocalEndPoint!).Port);
+        using var home = new HomeNames(q => HomeNames.AskServer(q, (IPEndPoint)homeServer.Client.LocalEndPoint!));
 
         var id = Guid.NewGuid().ToString();
         var remote = $$$"""

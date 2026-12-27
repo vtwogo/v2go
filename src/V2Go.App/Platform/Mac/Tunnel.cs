@@ -23,23 +23,11 @@ static partial class SystemTunnel
     {
         if (!await Task.Run(() => IsCurrent() || ProxyHelper.Install(Bundled, Installed, Strings.Get("tunnelPermission")) && IsCurrent())) throw new CoreException(Strings.Get("tunnelRefused"));
         var ready = CoreProcess.FreePorts(1)[0];
-        var names = new HomeNames(NameServer);
+        var card = await Task.Run(Card) ?? ""; // the app connects again when it changes
+        var names = new HomeNames(question => HomeNames.AskMac(question, card));
         try { return new MacTunnel(names, await CoreProcess.StartAsync(coreDirectory, Tunnel.BuildConfig(settings, ready, false, new(System.Net.IPAddress.Loopback, names.Port)), ready, log, wrapper: Installed)); }
         catch { names.Dispose(); throw; }
     }
-
-    /// <summary>The name server of the network card in use, which macOS still knows while the tunnel is on.</summary>
-    static (System.Net.IPAddress?, string) NameServer()
-    {
-        var card = Card() ?? "";
-        return (NameServerOf(card, Ui.Run("/usr/sbin/scutil", "--dns").Output), card);
-    }
-
-    internal static System.Net.IPAddress? NameServerOf(string card, string scutil) =>
-        scutil.Split("\n\n").FirstOrDefault(r => r.Contains($"({card})\n") && r.Contains("nameserver[0]")) is { } own && FirstServer().Match(own) is { Success: true } m && System.Net.IPAddress.TryParse(m.Groups[1].Value, out var ip) ? ip : null;
-
-    [GeneratedRegex(@"nameserver\[0\] : (\S+)")]
-    private static partial Regex FirstServer();
 
     sealed class MacTunnel : ITunnel
     {

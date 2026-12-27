@@ -21,7 +21,7 @@ static class SystemTunnel
         try
         {
             var fd = service.Open();
-            var names = new HomeNames(NameServer);
+            var names = new HomeNames(question => HomeNames.AskServer(question, NameServer()));
             try
             {
                 fcntl(fd, 2, 0); // F_SETFD: the core inherits it
@@ -36,12 +36,12 @@ static class SystemTunnel
     }
 
     /// <summary>The name server of the Wi-Fi or mobile network. This app is not in the tunnel, so that is its active one.</summary>
-    static (System.Net.IPAddress?, string) NameServer()
+    static System.Net.IPEndPoint? NameServer()
     {
         var networks = (ConnectivityManager)Android.App.Application.Context.GetSystemService(Context.ConnectivityService)!;
         var all = networks.ActiveNetwork is { } now ? networks.GetLinkProperties(now)?.DnsServers : null;
         var address = (all?.FirstOrDefault(a => a is Java.Net.Inet4Address) ?? all?.FirstOrDefault())?.GetAddress();
-        return (address is null ? null : new(address), "");
+        return address is null ? null : new(new System.Net.IPAddress(address), 53);
     }
 
     [DllImport("libc")] static extern int fcntl(int fd, int command, int value);

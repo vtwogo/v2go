@@ -4,51 +4,51 @@ using System.Net.Sockets;
 namespace V2Go.Core;
 
 /// <summary>
-/// Passes name lookups on to the name server of the network this device is in, past the tunnel. Sites that are opened directly need it: some of their names
-/// are known only inside their own country. The server is looked for again and again, because the device may move to another network.
+/// A small name server for the tunnel that has the lookups done by the network this device is in, not through the VPN. Sites that are opened directly need it:
+/// some of their names are known only inside their own country.
 /// </summary>
 public sealed class HomeNames : IDisposable
 {
+    static readonly TimeSpan Limit = TimeSpan.FromSeconds(3);
     readonly UdpClient _local = new(new IPEndPoint(IPAddress.Loopback, 0));
-    readonly Func<(IPAddress? Server, string Card)> _find;
-    readonly int _port;
-    (IPAddress? Server, string Card) _home;
-    long _foundAt = long.MinValue / 2;
+    readonly Func<byte[], byte[]?> _ask;
 
     public int Port => ((IPEndPoint)_local.Client.LocalEndPoint!).Port;
 
-    /// <param name="find">The name server now, and the network card that leads to it; "" where the system leaves this app out of the tunnel.</param>
-    public HomeNames(Func<(IPAddress? Server, string Card)> find, int port = 53)
+    /// <param name="ask">Answers one DNS packet; null if there is no answer, and then the core asks elsewhere. Runs on its own thread.</param>
+    public HomeNames(Func<byte[], byte[]?> ask)
     {
-        (_find, _port) = (find, port);
+        _ask = ask;
         _ = RunAsync();
     }
 
     async Task RunAsync()
     {
         while (true)
-            try { _ = AnswerAsync(await _local.ReceiveAsync()); }
+            try { var question = await _local.ReceiveAsync(); _ = Task.Run(() => Answer(question)); }
             catch (ObjectDisposedException) { return; }
-            catch (SocketException) { } // Windows reports here that an answer could not be delivered
+            catch (SocketException) { }
     }
 
-    async Task AnswerAsync(UdpReceiveResult question)
+    void Answer(UdpReceiveResult question)
     {
-        try
-        {
-            if (Environment.TickCount64 - _foundAt > 10_000) (_home, _foundAt) = (await Task.Run(_find), Environment.TickCount64);
-            if (_home is not ({ } server, var card)) return;
-            using var socket = new Socket(server.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
-            if (card != "") Tunnel.Bind(socket, card);
-            await socket.ConnectAsync(server, _port);
-            await socket.SendAsync(question.Buffer);
-            var answer = new byte[4096];
-            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-            var length = await socket.ReceiveAsync(answer, limit.Token);
-            await _local.SendAsync(answer.AsMemory(0, length), question.RemoteEndPoint);
-        }
-        catch (Exception e) when (e is SocketException or OperationCanceledException or ObjectDisposedException) { _foundAt = long.MinValue / 2; } // the core asks elsewhere
+        try { if (_ask(question.Buffer) is { } answer) _local.Send(answer, question.RemoteEndPoint); }
+        catch (Exception e) when (e is SocketException or ObjectDisposedException) { }
     }
+
+    /// <summary>Asks a name server directly. Only where the system leaves this app out of the tunnel and lets it reach the router.</summary>
+    public static byte[]? AskServer(byte[] question, IPEndPoint? server)
+    {
+        if (server is null) return null;
+        using var socket = new Socket(server.AddressFamily, SocketType.Dgram, ProtocolType.Udp) { ReceiveTimeout = (int)Limit.TotalMilliseconds };
+        socket.Connect(server);
+        socket.Send(question);
+        var answer = new byte[4096];
+        return answer[..socket.Receive(answer)];
+    }
+
+    /// <summary>Asks the name service of macOS.</summary>
+    public static byte[]? AskMac(byte[] question, string card) => MacNames.Ask(question, card, Limit);
 
     public void Dispose() => _local.Dispose();
 }
