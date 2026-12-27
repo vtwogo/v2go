@@ -237,3 +237,6 @@ usersWrong=Dieses Passwort ist falsch.
 usersBusy=Zu viele Versuche. Warte eine Minute und versuche es erneut.
 usersUnreachable=Die Zahlen konnten nicht geladen werden. Prüfe dein Internet und versuche es erneut.
 usersForget=Auf diesem Gerät nicht mehr anzeigen
+updateReady=Version {0} ist da
+updateGet=Laden
+updateAt=Öffne diese Adresse im Browser

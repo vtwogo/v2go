@@ -234,3 +234,6 @@ usersWrong=密码错误。
 usersBusy=尝试次数过多。请等一分钟后重试。
 usersUnreachable=无法加载数据。请检查网络后重试。
 usersForget=不再在此设备上显示
+updateReady=新版本 {0} 已推出
+updateGet=下载
+updateAt=请在浏览器中打开此地址

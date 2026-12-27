@@ -76,6 +76,16 @@
         </Border>
         <Grid Name="Side" RowDefinitions="Auto,*,Auto" Margin="16,58,16,94">
             <StackPanel Name="Texts">
+                <!-- A newer version; stays until it is closed or installed -->
+                <Border Name="Update" IsVisible="{Binding NewVersion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" MaxWidth="400" Margin="0,0,0,12" Padding="16,6,6,6" CornerRadius="22" BorderThickness="1" BorderBrush="#2E3D33" Background="#F0151B17" HorizontalAlignment="Center">
+                    <DockPanel>
+                        <Button Name="UpdateClose" DockPanel.Dock="Right" Classes="round plain" Background="Transparent" Width="32" Height="32" Padding="0" HorizontalContentAlignment="Center" Click="CloseUpdate" AutomationProperties.Name="{s:T close}" ToolTip.Tip="{s:T close}">
+                            <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{DynamicResource Muted}" StrokeThickness="1.6" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                        <Button Name="UpdateGet" DockPanel.Dock="Right" Classes="round main" Height="32" Padding="14,0" Margin="12,0,2,0" FontSize="13" Content="{s:T updateGet}" Click="GetUpdate" />
+                        <TextBlock Name="UpdateText" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                    </DockPanel>
+                </Border>
                 <StackPanel Name="Status" IsVisible="False" Margin="0,0,0,2">
                     <TextBlock Classes="status" Classes.trouble="{Binding IsTrouble}" Text="{Binding StatusText}" FontSize="13" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                     <s:Clock x:Name="Time" HorizontalAlignment="Center" />
@@ -100,7 +110,7 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="p:QuickCard">
-                            <Button Classes="quick" Height="126" Click="UseCard" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Tip}">
+                            <Button Classes="quick" Height="126" XYFocus.Up="{Binding #ServerName}" Click="UseCard" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Tip}">
                                 <DockPanel LastChildFill="False">
                                     <Panel DockPanel.Dock="Top" HorizontalAlignment="Left">
                                         <Border Classes="badge" ClipToBounds="True" IsVisible="{Binding Flag, Converter={x:Static ObjectConverters.IsNotNull}}"><Image Source="{Binding Flag}" Width="32" Height="32" Margin="-1" FlowDirection="LeftToRight" RenderOptions.BitmapInterpolationMode="HighQuality" /></Border>

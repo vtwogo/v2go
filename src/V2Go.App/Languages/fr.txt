@@ -234,3 +234,6 @@ usersWrong=Ce mot de passe est faux.
 usersBusy=Trop d’essais. Attendez une minute et réessayez.
 usersUnreachable=Les chiffres n’ont pas pu être chargés. Vérifiez votre connexion et réessayez.
 usersForget=Ne plus afficher sur cet appareil
+updateReady=La version {0} est disponible
+updateGet=Télécharger
+updateAt=Ouvrez cette adresse dans un navigateur

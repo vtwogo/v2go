@@ -236,3 +236,6 @@ usersWrong=This password is wrong.
 usersBusy=Too many tries. Wait a minute and try again.
 usersUnreachable=The numbers could not be loaded. Check your internet and try again.
 usersForget=Do not show on this device any more
+updateReady=Version {0} is ready
+updateGet=Download
+updateAt=Open this address in a browser

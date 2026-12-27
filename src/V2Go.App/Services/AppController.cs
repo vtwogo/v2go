@@ -127,6 +127,9 @@ public sealed partial class AppController : ObservableObject
     public event Action? Shared;
     public int ShareDevices => _share?.Devices ?? 0;
 
+    /// <summary>The number of a newer version to tell about, or null.</summary>
+    [ObservableProperty] public partial string? NewVersion { get; set; }
+
     public bool IsConnected => State == ConnectionState.Connected;
     public bool IsBusy => State == ConnectionState.Connecting;
 
@@ -144,6 +147,7 @@ public sealed partial class AppController : ObservableObject
         RefreshServers();
         ResetTraffic();
         StatusText = Strings.Get("tapToConnect");
+        NewVersion = UpdateCheck.News(Data);
         _tick.Tick += async (_, _) => await UpdateTrafficAsync();
         _logFlush.Tick += (_, _) => FlushLogs();
         _logFlush.Start();
@@ -600,6 +604,33 @@ public sealed partial class AppController : ObservableObject
         if (await UsageCount.SendAsync(Data, _activeHttpPort)) { _nextCount = default; Save(); }
     }
 
+    DateTime _nextAsk;
+
+    /// <summary>Once a day while connected; after a failure again in an hour.</summary>
+    async Task AskForUpdateAsync()
+    {
+        if (DateTime.UtcNow < _nextAsk || IsTrouble || !UpdateCheck.IsDue(Data)) return;
+        _nextAsk = DateTime.UtcNow.AddHours(1);
+        if (!await UpdateCheck.AskAsync(Data, _activeHttpPort)) return;
+        _nextAsk = default;
+        NewVersion = UpdateCheck.News(Data);
+        Save();
+    }
+
+    /// <summary>Opens the download of the newer version in the browser. A television may have none, so there the address is shown.</summary>
+    public void GetUpdate()
+    {
+        if (!Platform.Open(UpdateCheck.Download)) Notify(Strings.Get("updateAt"), UpdateCheck.Address.Replace("https://", ""));
+    }
+
+    /// <summary>The notice stays away until there is a still newer version.</summary>
+    public void CloseUpdate()
+    {
+        Data.Update.Closed = NewVersion;
+        NewVersion = null;
+        Save();
+    }
+
     public async Task DisconnectAsync()
     {
         _testing?.Cancel();
@@ -645,6 +676,7 @@ public sealed partial class AppController : ObservableObject
     {
         DurationText = (DateTime.UtcNow - _connectedAt).ToString(@"hh\:mm\:ss");
         _ = CountUsageAsync();
+        _ = AskForUpdateAsync();
         if (_stats is not { } stats) return;
         try
         {

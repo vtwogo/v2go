@@ -19,7 +19,7 @@ Directory.CreateDirectory(output);
 var link = Path.Combine(AppContext.BaseDirectory, "core");
 if (cores != "" && !Directory.Exists(link)) Directory.CreateSymbolicLink(link, Path.GetFullPath(cores));
 
-UsageCount.Address = ""; // the tour must not reach the real server
+UsageCount.Address = UpdateCheck.Address = ""; // the tour must not reach the real server
 var failed = 0;
 void Check(string name, bool ok, object? detail = null) { if (!ok) failed++; Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name} {detail}"); }
 
@@ -136,6 +136,7 @@ async Task TourAsync()
     Rect Box(string name) { var x = Find<Control>(name); return new Rect(x.Bounds.Size).TransformToAABB(x.TransformToVisual(W())!.Value); }
     void Press(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, b));
 
+    if (args.ElementAtOrDefault(2) == "tv") { App.Current.ShowWindow(); await c.ImportAsync("trojan://new@127.0.0.1:9#One"); foreach (var l in (string[])["en", "fa"]) { c.Settings.Language = l; c.Relocalize(); await TvNoticeAsync(); } return; } // only this part
     App.Current.ShowWindow();
     foreach (var language in Strings.Languages.Select(l => l.Code).OrderBy(l => l == "fa")) // the rest of the tour is in Persian
     {
@@ -277,6 +278,7 @@ async Task TourAsync()
     page0.Start();
     var url = $"http://{page0.LocalEndpoint}/";
     var pings = new System.Collections.Concurrent.ConcurrentQueue<string>();
+    var asks = 0;
     async Task Answer(System.Net.Sockets.TcpClient client)
     {
         using var _ = client;
@@ -290,13 +292,30 @@ async Task TourAsync()
             if (text.Contains("\r\n\r\n") && (!text.StartsWith("POST") || text.Contains('}'))) break;
         }
         var ping = text.StartsWith("POST /rest/v1/rpc/ping"); if (ping) pings.Enqueue(text);
+        if (text.StartsWith("GET /releases/latest")) { asks++; await stream.WriteAsync("HTTP/1.1 302 Found\r\nLocation: https://example.com/releases/tag/v9.1.0\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray()); return; }
         await stream.WriteAsync(ping ? "HTTP/1.1 200 OK\r\nContent-Length: 4\r\nConnection: close\r\n\r\n\"ok\""u8.ToArray() : "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8.ToArray());
     }
     _ = Task.Run(async () => { while (true) _ = Answer(await page0.AcceptTcpClientAsync()); });
-    (UsageCount.Address, c.Settings.TestUrl) = (url, url);
+    (UsageCount.Address, UpdateCheck.Address, c.Settings.TestUrl) = (url, url.TrimEnd('/') + "/releases", url);
     await c.SelectAsync(c.Servers[0]);
     for (var i = 0; i < 2; i++) { await c.ConnectAsync(false); await Settle(3500); if (i == 0) await c.DisconnectAsync(); }
     Check("user is counted once", pings.Count == 1 && pings.First().Contains(c.Data.Usage.Id!) && new DataStore(data).Load().Usage.Sent is not null, $"{pings.Count} {c.StatusText}");
+    // A newer version is told of on the home page, in every language, until the notice is closed.
+    W().View.Open(typeof(HomePage)); await Settle(500);
+    Check("a newer version is asked for once a day and told of", asks == 1 && c.NewVersion == "9.1.0" && Find<Border>("Update").IsEffectivelyVisible && Find<TextBlock>("UpdateText").Text!.Contains("9.1.0") && new DataStore(data).Load().Update.Found == "9.1.0", $"{asks} {c.NewVersion}"); Shot("update");
+    {
+        var (was, least0, tight) = (Strings.Language, W().MinWidth, new List<string>()); (W().MinWidth, W().Width) = (0, 360); await Settle(200);
+        foreach (var l in Strings.Languages.Select(x => x.Code))
+        {
+            Strings.Use(l); W().View.Root.FlowDirection = Strings.Direction; W().View.Open(typeof(SettingsPage)); await Settle(60); W().View.Open(typeof(HomePage)); await Settle(300);
+            if (Find<TextBlock>("UpdateText") is var t && (t.TextLayout.TextLines.Count > 2 || !t.Text!.Contains("9.1.0")) || Box("Update").Width > 330 || Box("Update").Intersects(Box("ServerName")) || Box("Update").Intersects(Box("Connect").Deflate(34)) || Box("Update").Y < Box("Brand").Bottom || (string)Find<Button>("UpdateGet").Content! == "updateGet") tight.Add($"{l} {Box("Update")} {t.TextLayout.TextLines.Count} {Box("Connect")}");
+            if (l is "fa" or "fr") Shot("update-" + l);
+        }
+        Check("its notice fits a narrow phone in every language", tight.Count == 0, string.Join(" | ", tight));
+        (W().MinWidth, W().Width) = (least0, 460); Strings.Use(was); W().View.Root.FlowDirection = Strings.Direction; W().View.Open(typeof(SettingsPage)); await Settle(60); W().View.Open(typeof(HomePage)); await Settle(400);
+    }
+    Press(Find<Button>("UpdateClose")); await Settle(2500);
+    Check("and stays away once it is closed", !Find<Border>("Update").IsVisible && asks == 1 && UpdateCheck.News(new DataStore(data).Load()) is null, asks);
     var starts = 0;
     c.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(c.State) && c.State == ConnectionState.Connecting) starts++; };
     W().View.Open(typeof(SettingsPage)); await Settle(300);
@@ -328,7 +347,7 @@ async Task TourAsync()
     Check("and so is its return", !c.IsTrouble && c.IsConnected && c.StatusText == Strings.Get("connected") && starts == 2, $"{c.StatusText} {starts}");
     AppController.Patience = 30;
     await c.DisconnectAsync();
-    (UsageCount.Address, c.Settings.TestUrl) = ("", "http://127.0.0.1:9/");
+    (UsageCount.Address, UpdateCheck.Address, c.Settings.TestUrl) = ("", "", "http://127.0.0.1:9/");
     Check("countries are in order", CountryChoice.All() is var all && all[0].Code == "" && all[1].Code != "ir" && all.Any(x => x.Code == "ir"), CountryChoice.All()[1].Name);
 
     // A subscription whose address does not answer is kept for another try.
@@ -599,7 +618,21 @@ async Task TourAsync()
     var top = list.List.Items.Take(2).ToList();
     Check("what was added last is on top and in view", top[0] is ServerGroup { Subscription: null } && top[1] is ServerRow { Item.Name: "Just added" } && list.Search.Text == "" && list.List.ContainerFromIndex(1) is { } topRow
         && topRow.TranslatePoint(default, list.List)!.Value.Y is >= 0 and < 200 && c.Groups[1].Subscription?.Name == "Long", c.Servers[0].Name); Shot("newest");
+    await TvNoticeAsync();
 #if !MACOS
     Check("system proxy restored", ProxyState() == proxyBefore, ProxyState());
 #endif
+    // On a television the notice of a newer version is reached and closed with the remote control.
+    async Task TvNoticeAsync()
+    {
+        Look.Tv = true; W().Close(); App.Current.ShowWindow(); (W().MinWidth, W().MinHeight, W().Width, W().Height) = (0, 0, 960, 540); c.NewVersion = "9.1.0"; Avalonia.Input.XYFocus.SetNavigationModes(W(), Avalonia.Input.XYFocusNavigationModes.Enabled); await Settle(900);
+        void Key(Avalonia.Input.PhysicalKey k) { W().KeyPressQwerty(k, Avalonia.Input.RawInputModifiers.None); W().KeyReleaseQwerty(k, Avalonia.Input.RawInputModifiers.None); }
+        string? At() => W().FocusManager!.GetFocusedElement() is Control at ? at.Name ?? $"{at.GetType().Name}{at.TranslatePoint(default, W())}" : null;
+        List<string?> way = [At()]; Shot("update-tv");
+        var side = W().View.Root.FlowDirection == Avalonia.Media.FlowDirection.RightToLeft ? Avalonia.Input.PhysicalKey.ArrowLeft : Avalonia.Input.PhysicalKey.ArrowRight;
+        foreach (var k in (Avalonia.Input.PhysicalKey[])[side, Avalonia.Input.PhysicalKey.ArrowUp, Avalonia.Input.PhysicalKey.ArrowUp, side]) { if (way[^1] == "UpdateClose") break; Key(k); await Settle(200); way.Add(At()); }
+        if (way[^1] == "UpdateClose") { Key(Avalonia.Input.PhysicalKey.Enter); await Settle(400); }
+        Check("the remote control reaches the notice of a newer version, and goes on from it", way.Contains("UpdateGet") && c.NewVersion is null && At() == "Connect" && c.Data.Update.Closed == "9.1.0", string.Join(" ", way) + " " + At());
+        Look.Tv = false; W().Close(); App.Current.ShowWindow(); await Settle(300);
+    }
 }

@@ -62,6 +62,7 @@ public sealed partial class HomePage : UserControl
         _controller.SpeedsChanged += ShowSpeeds;
         _controller.Servers.CollectionChanged += OnListChanged;
         Refresh();
+        ShowUpdate();
         ShowTime();
         ShowSpeeds();
         // From now on changes are animated; opening the page is not.
@@ -82,6 +83,7 @@ public sealed partial class HomePage : UserControl
     void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(AppController.Selected) or nameof(AppController.State)) Refresh();
+        if (e.PropertyName == nameof(AppController.NewVersion)) ShowUpdate();
         if (e.PropertyName == nameof(AppController.DurationText)) ShowTime();
         if (e.PropertyName == nameof(AppController.SharePort)) ShareSwitch.IsChecked = _controller.SharePort > 0;
     }
@@ -144,6 +146,20 @@ public sealed partial class HomePage : UserControl
     {
         if (_controller.Selected is null) OpenServers(sender, e);
         else await _controller.ToggleAsync();
+    }
+
+    void ShowUpdate()
+    {
+        UpdateText.Text = Strings.Get("updateReady", _controller.NewVersion ?? "");
+        // With a remote control the notice is above the name of the server, and the tabs are above the notice.
+        Avalonia.Input.XYFocus.SetUp(ServerName, _controller.NewVersion is null ? null! : UpdateGet);
+    }
+
+    void GetUpdate(object? sender, RoutedEventArgs e) => _controller.GetUpdate();
+    void CloseUpdate(object? sender, RoutedEventArgs e)
+    {
+        _controller.CloseUpdate();
+        if (Look.Tv) Connect.Focus(Avalonia.Input.NavigationMethod.Directional); // the button under the remote control is gone
     }
 
     void ToggleShare(object? sender, RoutedEventArgs e) => _controller.Share(ShareSwitch.IsChecked == true);

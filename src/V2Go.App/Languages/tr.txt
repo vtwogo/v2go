@@ -236,3 +236,6 @@ usersWrong=Bu parola yanlış.
 usersBusy=Çok fazla deneme. Bir dakika bekleyip tekrar deneyin.
 usersUnreachable=Sayılar yüklenemedi. İnternetinizi kontrol edip tekrar deneyin.
 usersForget=Bu cihazda artık gösterme
+updateReady={0} sürümü hazır
+updateGet=İndir
+updateAt=Bu adresi bir tarayıcıda açın

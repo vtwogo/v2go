@@ -236,3 +236,6 @@ usersWrong=Esta contraseña es incorrecta.
 usersBusy=Demasiados intentos. Espera un minuto e inténtalo de nuevo.
 usersUnreachable=No se pudieron cargar los números. Revisa tu internet e inténtalo de nuevo.
 usersForget=No mostrar más en este dispositivo
+updateReady=Ya está la versión {0}
+updateGet=Descargar
+updateAt=Abre esta dirección en un navegador
