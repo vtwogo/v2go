@@ -21,16 +21,27 @@ static class SystemTunnel
         try
         {
             var fd = service.Open();
+            var names = new HomeNames(NameServer);
             try
             {
                 fcntl(fd, 2, 0); // F_SETFD: the core inherits it
                 var ready = CoreProcess.FreePorts(1)[0];
-                var core = await CoreProcess.StartAsync(coreDirectory, Tunnel.BuildConfig(settings, ready, false), ready, log, variable: ("XRAY_TUN_FD", fd.ToString()));
-                return new AndroidTunnel(service, core);
+                var core = await CoreProcess.StartAsync(coreDirectory, Tunnel.BuildConfig(settings, ready, false, new(System.Net.IPAddress.Loopback, names.Port)), ready, log, variable: ("XRAY_TUN_FD", fd.ToString()));
+                return new AndroidTunnel(service, core, names);
             }
+            catch { names.Dispose(); throw; }
             finally { close(fd); } // the core has its own by now
         }
         catch { service.Stop(); throw; }
+    }
+
+    /// <summary>The name server of the Wi-Fi or mobile network. This app is not in the tunnel, so that is its active one.</summary>
+    static (System.Net.IPAddress?, string) NameServer()
+    {
+        var networks = (ConnectivityManager)Android.App.Application.Context.GetSystemService(Context.ConnectivityService)!;
+        var all = networks.ActiveNetwork is { } now ? networks.GetLinkProperties(now)?.DnsServers : null;
+        var address = (all?.FirstOrDefault(a => a is Java.Net.Inet4Address) ?? all?.FirstOrDefault())?.GetAddress();
+        return (address is null ? null : new(address), "");
     }
 
     [DllImport("libc")] static extern int fcntl(int fd, int command, int value);
@@ -40,16 +51,17 @@ static class SystemTunnel
     {
         readonly TunnelService _service;
         readonly CoreProcess _core;
+        readonly HomeNames _names;
         public event Action<string>? Crashed;
 
-        public AndroidTunnel(TunnelService service, CoreProcess core)
+        public AndroidTunnel(TunnelService service, CoreProcess core, HomeNames names)
         {
-            (_service, _core) = (service, core);
+            (_service, _core, _names) = (service, core, names);
             core.Crashed += m => Crashed?.Invoke(m);
             service.Revoked += () => Crashed?.Invoke(Strings.Get("otherVpn"));
         }
 
-        public async ValueTask DisposeAsync() { await _core.DisposeAsync(); _service.Stop(); }
+        public async ValueTask DisposeAsync() { await _core.DisposeAsync(); _names.Dispose(); _service.Stop(); }
     }
 }
 

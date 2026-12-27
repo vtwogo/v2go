@@ -25,7 +25,8 @@ public static class Tunnel
     const int Udp = 0, Tcp = 1;
 
     /// <param name="readyPort">Opened once the tunnel works.</param>
-    public static CoreConfig BuildConfig(AppSettings settings, int readyPort, bool windows)
+    /// <param name="home">The name server of the own network, for the sites that are opened directly.</param>
+    public static CoreConfig BuildConfig(AppSettings settings, int readyPort, bool windows, IPEndPoint? home = null)
     {
         var tun = new JsonObject { ["name"] = windows ? Name : "utun", ["mtu"] = 1500, ["userLevel"] = Tcp };
         if (windows)
@@ -40,13 +41,23 @@ public static class Tunnel
         // v2ray can't choose the network card on Windows (it passes the number in the wrong byte order), so its connections arrive here and go out directly.
         if (windows) rules.Add(new JsonObject { ["inboundTag"] = new JsonArray("tun"), ["process"] = new JsonArray("v2ray.exe"), ["outboundTag"] = "direct" });
         rules.Add(new JsonObject { ["inboundTag"] = new JsonArray("ready"), ["outboundTag"] = "block" });
+        rules.Add(new JsonObject { ["inboundTag"] = new JsonArray("home"), ["outboundTag"] = "direct" });
         rules.Add(new JsonObject { ["network"] = "udp", ["outboundTag"] = "udp" }); // also the lookups of names that the first rule leads to
+        var servers = new JsonArray(settings.Dns.Trim() is { Length: > 0 } d ? d : "1.1.1.1");
+        if (home is not null && DirectSites.IsKnown(settings.DirectCountry))
+        {
+            // Some of these names are known only inside the country. If the home server does not answer in time, the other one is asked.
+            var sites = DirectSites.Domains(settings.DirectCountry).Select(x => "domain:" + x);
+            if (DirectSites.List(settings.DirectCountry) is { } list) sites = sites.Append("geosite:" + list);
+            if (sites.Select(x => (JsonNode)x).ToArray() is { Length: > 0 } names)
+                servers.Insert(0, new JsonObject { ["address"] = home.Address.ToString(), ["port"] = home.Port, ["domains"] = new JsonArray(names), ["skipFallback"] = true, ["tag"] = "home", ["timeoutMs"] = 2000 });
+        }
         var root = new JsonObject
         {
             ["log"] = new JsonObject { ["loglevel"] = "warning", ["access"] = "none" },
             ["policy"] = new JsonObject { ["levels"] = new JsonObject { [$"{Udp}"] = new JsonObject { ["connIdle"] = 60 }, [$"{Tcp}"] = new JsonObject { ["connIdle"] = 300 } } },
             // Servers often have no IPv6, so programs are told that there is none.
-            ["dns"] = new JsonObject { ["servers"] = new JsonArray(settings.Dns.Trim() is { Length: > 0 } d ? d : "1.1.1.1"), ["queryStrategy"] = "UseIPv4" },
+            ["dns"] = new JsonObject { ["servers"] = servers, ["queryStrategy"] = "UseIPv4" },
             ["inbounds"] = new JsonArray(
                 new JsonObject
                 {

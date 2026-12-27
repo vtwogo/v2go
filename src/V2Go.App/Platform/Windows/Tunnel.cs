@@ -33,11 +33,15 @@ sealed class SystemTunnel : ITunnel
 
     public static bool OtherVpn() => false; // Windows gives no sure sign
 
+    /// <summary>Asked by Xray itself: while the tunnel is on, Windows lets no other program reach a name server outside it.</summary>
+    static IPEndPoint? NameServer() => NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n => n.Name == Card())?.GetIPProperties().DnsAddresses
+        .FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a)) is { } server ? new(server, 53) : null;
+
     public static async Task<ITunnel> StartAsync(string coreDirectory, AppSettings settings, Action<string> log)
     {
         var ready = CoreProcess.FreePorts(1)[0];
         var config = Path.Combine(Path.GetTempPath(), $"v2go-tunnel-{Guid.NewGuid():N}.json");
-        await File.WriteAllTextAsync(config, Tunnel.BuildConfig(settings, ready, true).Json);
+        await File.WriteAllTextAsync(config, Tunnel.BuildConfig(settings, ready, true, NameServer()).Json);
         SystemTunnel? tunnel = null;
         try
         {

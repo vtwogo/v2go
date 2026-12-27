@@ -52,7 +52,7 @@ public class TunnelTests
     public void Xray_accepts_the_windows_tunnel()
     {
         var path = Path.Combine(Environment.GetEnvironmentVariable("TUNNEL_CONFIG_DIR") ?? Path.GetTempPath(), "v2go-windows-tunnel.json");
-        File.WriteAllText(path, Tunnel.BuildConfig(new(), 10999, windows: true).Json);
+        File.WriteAllText(path, Tunnel.BuildConfig(new(), 10999, windows: true, new(IPAddress.Parse("192.168.1.1"), 53)).Json);
         var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(Dir!, OperatingSystem.IsWindows() ? "xray.exe" : "xray"), ["run", "-test", "-c", path, "-format", "json"]) { RedirectStandardOutput = true, RedirectStandardError = true };
         using var xray = System.Diagnostics.Process.Start(start)!;
         var errors = xray.StandardError.ReadToEndAsync();
@@ -123,6 +123,22 @@ public class TunnelTests
             }
         });
 
+        // The name server of the own network, which knows another address.
+        using var homeServer = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        var askedAtHome = 0;
+        _ = Task.Run(async () =>
+        {
+            while (true)
+            {
+                var q = await homeServer.ReceiveAsync();
+                Interlocked.Increment(ref askedAtHome);
+                var end = 12; while (q.Buffer[end] != 0) end += q.Buffer[end] + 1; end += 5;
+                byte[] a = [.. q.Buffer[..2], 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0, .. q.Buffer[12..end], 0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 9, 9, 9, 10];
+                await homeServer.SendAsync(a, q.RemoteEndPoint);
+            }
+        });
+        using var home = new HomeNames(() => (IPAddress.Loopback, "lo0"), ((IPEndPoint)homeServer.Client.LocalEndPoint!).Port);
+
         var id = Guid.NewGuid().ToString();
         var remote = $$$"""
             {"log":{"loglevel":"warning"},
@@ -144,7 +160,7 @@ public class TunnelTests
         fcntl(pair[0], 2, 1); // the core must not inherit our end
         CoreProcess tunnel;
         Environment.SetEnvironmentVariable("XRAY_TUN_FD", pair[1].ToString());
-        try { tunnel = await CoreProcess.StartAsync(Dir, Tunnel.BuildConfig(settings, ports[4], false), ports[4], log.Enqueue); }
+        try { tunnel = await CoreProcess.StartAsync(Dir, Tunnel.BuildConfig(settings, ports[4], false, new(IPAddress.Loopback, home.Port)), ports[4], log.Enqueue); }
         finally { Environment.SetEnvironmentVariable("XRAY_TUN_FD", null); }
         await using var running = tunnel;
 
@@ -160,6 +176,13 @@ public class TunnelTests
                 Assert.Equal((0x12, type), (answer[0], answer[1]));
                 Assert.Equal(type == 1 ? 1 : 0, answer[7]);
                 if (type == 1) Assert.Equal([8, 8, 4, 4], answer[^4..]);
+            }
+            Assert.Equal(0, askedAtHome);
+            // Sites of the chosen country are asked for at home, those with other addresses on its list too.
+            foreach (var (name, place) in ((string, string)[])[("shop.ir", "ir"), ("www.digikala.com", "ir")])
+            {
+                await line.SendAsync(Packet(17, "198.18.53.2", 5354, 53, [0x13, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, .. name.Split('.').SelectMany(p => (byte[])[(byte)p.Length, .. Encoding.ASCII.GetBytes(p)]), 0, 0, 1, 0, 1]));
+                Assert.Equal(country == place ? [9, 9, 9, 10] : [8, 8, 4, 4], (await ReceiveAsync(line, 17)).Data[^4..]);
             }
             // A page, over a TCP connection made by hand
             await line.SendAsync(Packet(6, "8.8.4.4", 40001, 80, [], 0x02, 1000));
