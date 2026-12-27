@@ -1,4 +1,4 @@
-// Gives v2go a network interface that carries the traffic of the whole Mac. Only root may make one, so the app installs this program once,
+// Gives V2Go a network interface that carries the traffic of the whole Mac. Only root may make one, so the app installs this program once,
 // with the user's password, as root:admin 4750 (Services/Tunnel.cs).
 //
 // Usage: tunnel-helper PROGRAM ARGS...

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/v2go-windows-<arch>.zip. Runs on macOS, Linux or Windows (Git Bash); needs the .NET 10 SDK.
+# Builds dist/V2Go-windows-<arch>.zip. Runs on macOS, Linux or Windows (Git Bash); needs the .NET 10 SDK.
 # Usage: ./build.sh [x64|arm64]
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -31,12 +31,12 @@ XRAY=core/$XRAY_VERSION/Xray-$NAME.zip
 fetch "$V2RAY" "https://github.com/v2fly/v2ray-core/releases/download/$V2RAY_VERSION/v2ray-$NAME.zip" "$V2RAY_SHA"
 fetch "$XRAY" "https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-$NAME.zip" "$XRAY_SHA"
 
-OUT="dist/windows-$ARCH/v2go"
-ZIP="v2go-windows-$ARCH.zip"
+OUT="dist/windows-$ARCH/V2Go"
+ZIP="V2Go-windows-$ARCH.zip"
 rm -rf "dist/windows-$ARCH" "dist/$ZIP"
 dotnet publish src/V2Go.App -c Release -r "win-$ARCH" --self-contained -o "$OUT" --nologo -v q \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
-mv "$OUT/v2go.exe" "$OUT/v2go.exe"
+mv "$OUT/v2go.exe" "$OUT/V2Go.exe"
 rm -f "$OUT"/*.pdb
 mkdir -p "$OUT/core" "$OUT/licenses"
 unzip -qo "$V2RAY" v2ray.exe geoip.dat geosite.dat -d "$OUT/core"
@@ -44,5 +44,5 @@ unzip -qo "$XRAY" xray.exe wintun.dll -d "$OUT/core"
 unzip -qo "$XRAY" LICENSE-Wintun -d "$OUT/licenses"
 cp THIRD-PARTY.md "$OUT/"
 cp src/V2Go.App/Assets/Fonts/OFL-*.txt "$OUT/licenses/"
-if command -v zip >/dev/null; then (cd "dist/windows-$ARCH" && zip -qr "../$ZIP" "v2go"); else powershell -NoProfile -Command "Compress-Archive 'dist/windows-$ARCH/v2go' 'dist/$ZIP'"; fi
+if command -v zip >/dev/null; then (cd "dist/windows-$ARCH" && zip -qr "../$ZIP" "V2Go"); else powershell -NoProfile -Command "Compress-Archive 'dist/windows-$ARCH/V2Go' 'dist/$ZIP'"; fi
 ls -lh "dist/$ZIP"

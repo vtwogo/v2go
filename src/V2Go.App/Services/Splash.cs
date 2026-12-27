@@ -142,7 +142,7 @@ public sealed class Splash : Control
         // The name rises letter by letter.
         var type = new Typeface(Avalonia.Controls.Documents.TextElement.GetFontFamily(this), FontStyle.Normal, FontWeight.Bold);
         var size = Math.Clamp(radius * 0.2, 26, 44);
-        var letters = "v2go".Select((c, i) => (Text: new FormattedText(c == ' ' ? "\u00a0" : c.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, type, size, Brushes.White), In: Out(Part(Drawn + 0.05 + i * 0.06, Drawn + 0.45 + i * 0.06)))).ToList();
+        var letters = "V2Go".Select((c, i) => (Text: new FormattedText(c == ' ' ? "\u00a0" : c.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, type, size, Brushes.White), In: Out(Part(Drawn + 0.05 + i * 0.06, Drawn + 0.45 + i * 0.06)))).ToList();
         var left = cx - (letters.Sum(l => l.Text.WidthIncludingTrailingWhitespace) + (letters.Count - 1) * 1.5) / 2;
         foreach (var (text, shown) in letters)
         {

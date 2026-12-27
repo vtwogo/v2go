@@ -3,9 +3,9 @@
 // The files of the newest release on GitHub. Without an address, the button says "coming soon".
 const LATEST = 'https://github.com/vtwogo/v2go/releases/latest/download/';
 const FILES = {
-  'mac-arm': LATEST + 'v2go-mac-apple.zip', 'mac-intel': LATEST + 'v2go-mac-intel.zip',
-  'windows-x64': LATEST + 'v2go-windows-x64.zip', 'windows-arm': '',
-  'android-phone': LATEST + 'v2go-android-arm64.apk', 'android-tv': LATEST + 'v2go-android-tv.apk',
+  'mac-arm': LATEST + 'V2Go-mac-apple.zip', 'mac-intel': LATEST + 'V2Go-mac-intel.zip',
+  'windows-x64': LATEST + 'V2Go-windows-x64.zip', 'windows-arm': '',
+  'android-phone': LATEST + 'V2Go-android-arm64.apk', 'android-tv': LATEST + 'V2Go-android-tv.apk',
 };
 // The project on GitHub, such as https://github.com/vtwogo/v2go. While it is empty, the page does not say that the app is open source.
 const REPO = 'https://github.com/vtwogo/v2go';
@@ -270,7 +270,7 @@ function graphics(canvas, points) {
     draw(ready ? 0 : 1); wake();
   }).observe(first);
   // The opening waits for the font and the first picture, so that it does not stumble.
-  const fonts = Promise.race([document.fonts.load('850 80px Inter', 'v2go'), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
+  const fonts = Promise.race([document.fonts.load('850 80px Inter', 'V2Go'), new Promise(r => setTimeout(r, 1500))]).catch(() => { });
   Promise.all([fonts, chosen]).then(() => requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(() => { ready = true; last = 0; document.documentElement.classList.remove('hold'); wake(); performance.mark('open'); }), 60)));
   addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
@@ -531,7 +531,7 @@ if (REPO) for (const e of all('[data-repo]')) { e.href = REPO.replace(/\/$/, '')
 spoken.push(() => { const long = !mine ? t.dl : (wait ? t.soonFor : t.dlFor).replace('{0}', named(mine)); say($('navGet'), long); $('navGet').querySelector('b').textContent = wait ? t.soon : t.dl; $('navGet').setAttribute('aria-label', long); });
 
 // ---- Support ----
-if (SUPPORT) { $('mail').href = `mailto:${SUPPORT}?subject=${encodeURIComponent('v2go' + (mine ? ` (${NAMES[mine]})` : ''))}`; $('copy').hidden = false; $('copy').firstElementChild.textContent = SUPPORT; } else $('mail').setAttribute('aria-disabled', 'true');
+if (SUPPORT) { $('mail').href = `mailto:${SUPPORT}?subject=${encodeURIComponent('V2Go' + (mine ? ` (${NAMES[mine]})` : ''))}`; $('copy').hidden = false; $('copy').firstElementChild.textContent = SUPPORT; } else $('mail').setAttribute('aria-disabled', 'true');
 spoken.push(() => say($('mail'), SUPPORT ? t.suB : t.soon));
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(SUPPORT); } catch { return; } const e = $('copy').lastElementChild; e.textContent = t.copied; setTimeout(() => e.textContent = t.suC, 1600); };
 

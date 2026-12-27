@@ -91,6 +91,11 @@ public sealed partial class AppController : ObservableObject
     int _activeHttpPort;
     LanShare? _share;
     (int Http, int Socks) _guestPorts;
+    /// <summary>Seconds without an answer from the server until it is asked whether it is still there. Longer each time it was, so that an idle phone can rest.</summary>
+    public static int Patience { get; set; } = 30;
+    int _quiet, _patience;
+    bool _asking;
+    DateTime _askedAt;
 
     public AppData Data { get; }
     public AppSettings Settings => Data.Settings;
@@ -472,6 +477,7 @@ public sealed partial class AppController : ObservableObject
             else if (Settings.SetSystemProxy) await Task.Run(() => _proxy.Enable(Settings.HttpPort)); // slow on macOS
             _connectedAt = DateTime.UtcNow;
             _nextCount = DateTime.MaxValue; // until the server has answered
+            (_quiet, _patience) = (0, Patience);
             DurationText = "00:00:00";
             State = ConnectionState.Connected;
             _tick.Start();
@@ -520,17 +526,43 @@ public sealed partial class AppController : ObservableObject
         if (await Task.Run(SystemTunnel.Card) is { } card && card != bypass.Interface && _bypass == bypass) await ReconnectAsync();
     }
 
-    /// <summary>The local core starting says nothing about the server, so make one real request.</summary>
-    async Task CheckConnectionAsync(CoreProcess core, ServerItem item)
+    /// <summary>A server can stop answering long after connecting. In the full tunnel that leaves the whole device without internet, so the app has to say why.</summary>
+    void WatchServer(bool answered)
     {
-        StatusText = Strings.Get("checking");
-        var ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
+        if (_asking || _core is not { } core || Selected is not { } item) return;
+        if (answered && !IsTrouble)
+        {
+            _quiet = 0;
+            if (DateTime.UtcNow - _askedAt > TimeSpan.FromSeconds(5)) _patience = Patience; // not just the answer to our own question
+            return;
+        }
+        if (++_quiet < (IsTrouble ? Math.Min(10, Patience) : _patience)) return;
+        _quiet = 0;
+        _patience = Math.Min(_patience * 2, Math.Max(Patience, 600));
+        _ = CheckConnectionAsync(core, item, true);
+    }
+
+    /// <summary>The local core starting says nothing about the server, so make one real request.</summary>
+    /// <param name="again">It has answered before, so one lost request does not count yet.</param>
+    async Task CheckConnectionAsync(CoreProcess core, ServerItem item, bool again = false)
+    {
+        if (!again) StatusText = Strings.Get("checking");
+        _asking = true;
+        int? ms;
+        try
+        {
+            ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
+            if (ms is null && again && !IsTrouble && _core == core) ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
+        }
+        finally { _asking = false; }
+        _askedAt = DateTime.UtcNow;
         if (_core != core) return;
         item.Latency = ms;
         item.Failed = IsTrouble = ms is null;
         StatusText = Strings.Get(ms is null ? "noResponse" : "connected");
         Shield = ShieldFor(ms is not null && _tunnel is not null, Settings.DirectCountry);
-        _nextCount = ms is null ? DateTime.MaxValue : default;
+        if (ms is null) _nextCount = DateTime.MaxValue;
+        else if (_nextCount == DateTime.MaxValue) _nextCount = default;
     }
 
     /// <summary>Without the full tunnel other apps show the real address, and so do sites that are opened directly.</summary>
@@ -602,7 +634,9 @@ public sealed partial class AppController : ObservableObject
             Speeds.Add((Math.Max(0, now.Down - _lastTraffic.Down), Math.Max(0, now.Up - _lastTraffic.Up)));
             if (Speeds.Count > 60) Speeds.RemoveAt(0);
             SpeedsChanged?.Invoke();
+            var answered = now.Down > _lastTraffic.Down;
             _lastTraffic = now;
+            WatchServer(answered);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or ObjectDisposedException) { }
     }

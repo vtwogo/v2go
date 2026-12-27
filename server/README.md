@@ -1,4 +1,4 @@
-# v2go website and server
+# V2Go website and server
 
 The main address (`https://v2go.vercel.app`) is the landing page, which comes from the `website` folder. The user statistics are at `/stats`.
 

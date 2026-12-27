@@ -95,7 +95,7 @@
                         <Button Classes="round icon plain" Click="OpenLogs" AutomationProperties.Name="{s:T logs}"><Path Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" /></Button>
                     </s:SettingRow>
                     <s:SettingRow x:Name="CountRow" Icon="{StaticResource ShieldCheckmark}" Title="{s:T countUsage}" Hint="{s:T countUsageHint}"><s:Switch IsChecked="{Binding Settings.CountUsage}" AutomationProperties.Name="{s:T countUsage}" /></s:SettingRow>
-                    <s:SettingRow x:Name="About" Icon="{StaticResource Info}" Title="v2go" />
+                    <s:SettingRow x:Name="About" Icon="{StaticResource Info}" Title="V2Go" />
                 </StackPanel>
             </Border>
         </StackPanel>

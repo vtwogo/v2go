@@ -9,10 +9,10 @@ using V2Go.App.Services;
 
 namespace V2Go.App;
 
-[Application(Name = "app.v2go.MainApplication", Label = "v2go", Icon = "@mipmap/icon", Banner = "@drawable/banner", AllowBackup = false, UsesCleartextTraffic = true)]
+[Application(Name = "app.v2go.MainApplication", Label = "V2Go", Icon = "@mipmap/icon", Banner = "@drawable/banner", AllowBackup = false, UsesCleartextTraffic = true)]
 public sealed class MainApplication(IntPtr handle, JniHandleOwnership ownership) : AvaloniaAndroidApplication<App>(handle, ownership);
 
-[Activity(Name = "app.v2go.MainActivity", Label = "v2go", MainLauncher = true, Exported = true, Theme = "@style/App", LaunchMode = LaunchMode.SingleTask, ScreenOrientation = ScreenOrientation.Portrait,
+[Activity(Name = "app.v2go.MainActivity", Label = "V2Go", MainLauncher = true, Exported = true, Theme = "@style/App", LaunchMode = LaunchMode.SingleTask, ScreenOrientation = ScreenOrientation.Portrait,
     WindowSoftInputMode = Android.Views.SoftInput.AdjustNothing,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation | ConfigChanges.LayoutDirection | ConfigChanges.Locale)]
 [IntentFilter([Intent.ActionMain], Categories = ["android.intent.category.LEANBACK_LAUNCHER"])] // the home screen of a television

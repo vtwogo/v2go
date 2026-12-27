@@ -1,4 +1,4 @@
-// Changes the macOS web proxy for v2go. macOS lets only root do that on many Macs, so the app installs this program once,
+// Changes the macOS web proxy for V2Go. macOS lets only root do that on many Macs, so the app installs this program once,
 // with the user's password, as root:admin 4750 (Services/ProxyHelper.cs). It passes on the few networksetup commands listed here and nothing else.
 #include <stdio.h>
 #include <string.h>

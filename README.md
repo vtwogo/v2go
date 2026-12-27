@@ -1,4 +1,4 @@
-# v2go
+# V2Go
 
 Website: **https://vtwogo.github.io/v2go/**
 
@@ -8,17 +8,17 @@ A simple V2Ray and Xray client for Windows, macOS, Android and Android TV. One d
 
 | Device | File |
 | --- | --- |
-| Android phone | [v2go-android-arm64.apk](https://github.com/vtwogo/v2go/releases/latest/download/v2go-android-arm64.apk) |
-| Android TV and older phones | [v2go-android-tv.apk](https://github.com/vtwogo/v2go/releases/latest/download/v2go-android-tv.apk) |
-| Windows 10 and 11 | [v2go-windows-x64.zip](https://github.com/vtwogo/v2go/releases/latest/download/v2go-windows-x64.zip) |
-| Mac with Apple silicon | [v2go-mac-apple.zip](https://github.com/vtwogo/v2go/releases/latest/download/v2go-mac-apple.zip) |
-| Mac with Intel | [v2go-mac-intel.zip](https://github.com/vtwogo/v2go/releases/latest/download/v2go-mac-intel.zip) |
+| Android phone | [V2Go-android-arm64.apk](https://github.com/vtwogo/v2go/releases/latest/download/V2Go-android-arm64.apk) |
+| Android TV and older phones | [V2Go-android-tv.apk](https://github.com/vtwogo/v2go/releases/latest/download/V2Go-android-tv.apk) |
+| Windows 10 and 11 | [V2Go-windows-x64.zip](https://github.com/vtwogo/v2go/releases/latest/download/V2Go-windows-x64.zip) |
+| Mac with Apple silicon | [V2Go-mac-apple.zip](https://github.com/vtwogo/v2go/releases/latest/download/V2Go-mac-apple.zip) |
+| Mac with Intel | [V2Go-mac-intel.zip](https://github.com/vtwogo/v2go/releases/latest/download/V2Go-mac-intel.zip) |
 
 Every version is on the [Releases](https://github.com/vtwogo/v2go/releases) page.
 
 ## Usage
 
-1. On Windows, unzip `v2go-windows-x64.zip` into a permanent folder and run `v2go.exe`. There is nothing to install.
+1. On Windows, unzip `V2Go-windows-x64.zip` into a permanent folder and run `V2Go.exe`. There is nothing to install.
 2. Copy a link, a JSON config (v2ray, Xray or sing-box) or a subscription address, then press **Paste** on the configs page (or <kbd>Ctrl</kbd>+<kbd>V</kbd>). QR pictures work too.
 3. Press the connect button on the home page.
 
@@ -48,7 +48,7 @@ The TV file is 32-bit, because most TVs only run 32-bit apps. It also works on o
 | Transports | TCP, WebSocket, HTTPUpgrade, gRPC, XHTTP, HTTP/2, mKCP, QUIC |
 | Security | TLS, uTLS, REALITY, XTLS Vision, VLESS encryption |
 
-**Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, and the extra encryption layer of trojan-go. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; v2go recognises them and asks for the original link.
+**Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, and the extra encryption layer of trojan-go. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; V2Go recognises them and asks for the original link.
 
 If a link has `allowInsecure`, the core cannot use uTLS with it, so ordinary TLS is used.
 
@@ -56,7 +56,7 @@ The app speaks nine languages. It asks on the first run, with the system languag
 
 ## How it works
 
-**Two modes.** By default the traffic of every app goes through the VPN (full tunnel). If you turn that off in the settings, v2go only sets the system proxy.
+**Two modes.** By default the traffic of every app goes through the VPN (full tunnel). If you turn that off in the settings, V2Go only sets the system proxy.
 
 - In full tunnel mode, a Mac asks for the password the first time, and Windows asks for administrator permission on every connection.
 - DNS also goes through the tunnel and returns IPv4 addresses only.
@@ -73,10 +73,10 @@ The app speaks nine languages. It asks on the first run, with the system languag
 You need the .NET 10 SDK. The scripts run on macOS, Linux and Windows (Git Bash).
 
 ```bash
-./build.sh x64        # or arm64 → dist/v2go-windows-<arch>.zip
-./build-android.sh    # [phone|tv], needs Java 21, the Android SDK and the .NET android workload → dist/v2go-android-arm64.apk or -tv.apk
+./build.sh x64        # or arm64 → dist/V2Go-windows-<arch>.zip
+./build-android.sh    # [phone|tv], needs Java 21, the Android SDK and the .NET android workload → dist/V2Go-android-arm64.apk or -tv.apk
 ./run-ios.sh          # shows the look in the iPhone simulator (Xcode 26 and the .NET ios workload); no VPN there yet
-./build-mac.sh        # on macOS, [arm64|x64] → dist/v2go.app
+./build-mac.sh        # on macOS, [arm64|x64] → dist/V2Go.app
 CORE_DIR=/folder/with/v2ray/xray/and/dat/files dotnet test tests/V2Go.Core.Tests
 dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens every page, connects, checks the proxy, writes pictures
 ```
@@ -94,4 +94,4 @@ dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens ev
 
 ## Licence
 
-v2go is released under [GPL-3.0](LICENSE). Third-party components and their licences are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+V2Go is released under [GPL-3.0](LICENSE). Third-party components and their licences are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

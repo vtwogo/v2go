@@ -315,6 +315,15 @@ async Task TourAsync()
     changing.CountryBox.SelectedItem = changing.Countries.First(x => x.Code == "fr"); await Settle(100);
     changing.CountryBox.SelectedItem = changing.Countries.First(x => x.Code == "ir"); await Settle(2000);
     Check("but not if nothing is different in the end", starts == 1 && c.IsConnected, $"{starts}");
+    // A server that stops answering later is noticed, and so is its return. The connection stays.
+    AppController.Patience = 2;
+    await c.ReconnectAsync(); await Settle(2500);
+    var wellAtFirst = !c.IsTrouble && c.StatusText == Strings.Get("connected");
+    c.Settings.TestUrl = "http://127.0.0.1:9/"; await Settle(9000);
+    Check("a server that stops answering is noticed", wellAtFirst && c.IsTrouble && c.IsConnected && c.StatusText == Strings.Get("noResponse") && c.Shield == "", c.StatusText);
+    c.Settings.TestUrl = url; await Settle(6000);
+    Check("and so is its return", !c.IsTrouble && c.IsConnected && c.StatusText == Strings.Get("connected") && starts == 2, $"{c.StatusText} {starts}");
+    AppController.Patience = 30;
     await c.DisconnectAsync();
     (UsageCount.Address, c.Settings.TestUrl) = ("", "http://127.0.0.1:9/");
     Check("countries are in order", CountryChoice.All() is var all && all[0].Code == "" && all[1].Code != "ir" && all.Any(x => x.Code == "ir"), CountryChoice.All()[1].Name);

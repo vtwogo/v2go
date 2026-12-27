@@ -37,7 +37,7 @@ section,.tile{background:var(--card);border:1px solid var(--line);border-radius:
 details{margin-top:14px}summary{cursor:pointer}table{border-collapse:collapse;margin-top:8px}td,th{text-align:start;padding:2px 0 2px 32px;font-weight:400}th{color:var(--muted)}
 </style></head><body>${body.startsWith('<main') ? body : `<main>${body}</main>`}</body></html>`;
 
-export const message = text => shell(`<h1>v2go</h1><p>${text}</p>`);
+export const message = text => shell(`<h1>V2Go</h1><p>${text}</p>`);
 
 export const login = wrong => shell(`<main class="enter"><div class="eclipse" aria-hidden="true"><i></i><b><img src="/icon.png" alt=""></b></div>
 <form method="post" action="/stats"><input type="text" name="user" value="v2go" autocomplete="username" hidden><label for="password">Password</label><input id="password" type="password" name="password" placeholder="Password" autocomplete="current-password" required autofocus${wrong ? ' aria-describedby="wrong" aria-invalid="true"' : ''}>${wrong ? `<span class="wrong" id="wrong" role="alert">${wrong}</span>` : ''}<button>Sign in</button></form>
@@ -48,7 +48,7 @@ export function page({ all, month, week, mac, windows, android, daily }) {
   const top = Math.max(1, ...daily.map(x => x.count));
   const tile = (label, value, note) => `<div class="tile"><span>${label}</span><b>${n(value)}</b><span>${note}</span></div>`;
   const share = (name, value) => `<span>${name}</span><div class="track"><i style="width:${sum ? value / (sum) * 100 : 0}%"></i></div><span>${n(value)} · ${n(sum ? Math.round(value / (sum) * 100) : 0)}%</span>`;
-  return shell(`<header><img src="/icon.png" alt=""><h1>v2go users</h1><form method="post" action="/stats"><button name="leave" value="1">Sign out</button></form></header>
+  return shell(`<header><img src="/icon.png" alt=""><h1>V2Go users</h1><form method="post" action="/stats"><button name="leave" value="1">Sign out</button></form></header>
 <div class="tiles">${tile('Today', daily.at(-1).count, `Yesterday: ${n(daily.at(-2).count)}`)}${tile('Last 7 days', week, 'different users')}${tile('Last 30 days', month, 'different users')}${tile('All time', all, 'different users')}</div>
 <section><h2>Users per day</h2>
 <div class="plot"><div class="top"><i>${n(top)}</i></div>${daily.map(x => `<div class="day" tabindex="0" aria-label="${d(x.day)}: ${n(x.count)}"><i style="height:${x.count / top * 100}%"></i><span class="tip">${d(x.day)}: ${n(x.count)} ${x.count === 1 ? 'user' : 'users'}</span></div>`).join('')}</div>

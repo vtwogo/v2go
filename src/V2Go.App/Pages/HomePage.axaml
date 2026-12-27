@@ -63,7 +63,7 @@
     </UserControl.Styles>
     <Panel Name="Root">
         <s:Globe x:Name="Map" />
-        <TextBlock Name="Brand" Text="v2go" FontSize="16" FontWeight="SemiBold" LetterSpacing="0.5" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" IsHitTestVisible="False" FlowDirection="LeftToRight">
+        <TextBlock Name="Brand" Text="V2Go" FontSize="16" FontWeight="SemiBold" LetterSpacing="0.5" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" IsHitTestVisible="False" FlowDirection="LeftToRight">
             <TextBlock.Foreground><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Offset="0.3" Color="White" /><GradientStop Offset="1" Color="#737A75" /></LinearGradientBrush></TextBlock.Foreground>
         </TextBlock>
         <Button Name="Connect" Classes="power" Classes.on="{Binding IsConnected}" Classes.busy="{Binding IsBusy}" Click="Toggle" HorizontalAlignment="Center" VerticalAlignment="Top" />

@@ -1,4 +1,4 @@
-<Application x:Class="V2Go.App.App" Name="v2go" RequestedThemeVariant="Dark"
+<Application x:Class="V2Go.App.App" Name="V2Go" RequestedThemeVariant="Dark"
              xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <ResourceDictionary>

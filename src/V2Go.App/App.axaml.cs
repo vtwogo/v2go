@@ -155,7 +155,7 @@ public sealed class App : Application
     void RefreshTray()
     {
         _tray!.Icon = Controller.IsConnected ? _trayOn : _trayOff;
-        _tray.ToolTipText = Controller.IsConnected ? $"v2go · {Controller.Selected?.Name}" : "v2go";
+        _tray.ToolTipText = Controller.IsConnected ? $"V2Go · {Controller.Selected?.Name}" : "V2Go";
         _toggle!.Header = Strings.Get(Controller.State == ConnectionState.Disconnected ? "connect" : "disconnect");
     }
 }

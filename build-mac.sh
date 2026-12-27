@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "dist/v2go.app" for macOS. Runs on macOS; needs the .NET 10 SDK.
+# Builds "dist/V2Go.app" for macOS. Runs on macOS; needs the .NET 10 SDK.
 # Usage: ./build-mac.sh [arm64|x64]
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -30,7 +30,7 @@ XRAY=core/$XRAY_VERSION/Xray-$NAME.zip
 fetch "$V2RAY" "https://github.com/v2fly/v2ray-core/releases/download/$V2RAY_VERSION/v2ray-$NAME.zip" "$V2RAY_SHA"
 fetch "$XRAY" "https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-$NAME.zip" "$XRAY_SHA"
 
-APP="dist/v2go.app"
+APP="dist/V2Go.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/core" "$APP/Contents/Resources/licenses"
 dotnet publish src/V2Go.App -c Release -r "osx-$ARCH" --self-contained -o "$APP/Contents/MacOS" --nologo -v q -p:PublishSingleFile=true -p:DebugType=none
@@ -46,8 +46,8 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>v2go</string>
-  <key>CFBundleDisplayName</key><string>v2go</string>
+  <key>CFBundleName</key><string>V2Go</string>
+  <key>CFBundleDisplayName</key><string>V2Go</string>
   <key>CFBundleIdentifier</key><string>app.v2go.desktop</string>
   <key>CFBundleExecutable</key><string>v2go</string>
   <key>CFBundleIconFile</key><string>app</string>

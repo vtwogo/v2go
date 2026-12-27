@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds dist/v2go-android-arm64.apk for phones or, with "tv", dist/v2go-android-tv.apk: 32-bit, as most televisions are, and it runs on old phones too.
+# Builds dist/V2Go-android-arm64.apk for phones or, with "tv", dist/V2Go-android-tv.apk: 32-bit, as most televisions are, and it runs on old phones too.
 # Needs the .NET 10 SDK with the android workload, the Android SDK (platform 36) and Java 17 or 21.
 # The app is signed with signing/v2go.keystore, which is made the first time. Keep that folder: Android accepts updates only with the same key.
 set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-phone}" in
-  phone) CPU=arm64 FILE=dist/v2go-android-arm64.apk ;;
-  tv) CPU=arm FILE=dist/v2go-android-tv.apk ;;
+  phone) CPU=arm64 FILE=dist/V2Go-android-arm64.apk ;;
+  tv) CPU=arm FILE=dist/V2Go-android-tv.apk ;;
   *) echo "usage: $0 [phone|tv]" >&2; exit 1 ;;
 esac
 

@@ -97,14 +97,14 @@ sealed class TunnelService : VpnService
             notice = new(this, Channel);
         }
         else notice = new Notification.Builder(this).SetPriority((int)NotificationPriority.Low)!;
-        return notice.SetSmallIcon(Resource.Drawable.notice)!.SetContentTitle("v2go")!.SetContentText(App.Controller.Selected?.Name)!
+        return notice.SetSmallIcon(Resource.Drawable.notice)!.SetContentTitle("V2Go")!.SetContentText(App.Controller.Selected?.Name)!
             .SetContentIntent(open)!.SetOngoing(true)!.SetShowWhen(false)!.AddAction(new Notification.Action.Builder((Android.Graphics.Drawables.Icon?)null, Strings.Get("disconnect"), stop).Build())!.Build();
     }
 
     /// <summary>Switches the traffic of all other apps over and returns its file descriptor.</summary>
     public int Open()
     {
-        var builder = new Builder(this).SetSession("v2go").SetMtu(1500).AddAddress(Tunnel.Local, 30).AddAddress(Tunnel.Local6, 126)
+        var builder = new Builder(this).SetSession("V2Go").SetMtu(1500).AddAddress(Tunnel.Local, 30).AddAddress(Tunnel.Local6, 126)
             .AddRoute("0.0.0.0", 0).AddRoute("::", 0).AddDnsServer(Tunnel.DnsServer).AddDisallowedApplication(PackageName!);
         if (OperatingSystem.IsAndroidVersionAtLeast(29)) builder.SetMetered(false);
         return (builder.Establish() ?? throw new CoreException(Strings.Get("tunnelRefused"))).DetachFd();

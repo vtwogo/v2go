@@ -1,5 +1,5 @@
 <Window x:Class="V2Go.App.MainWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="using:V2Go.App"
-        Title="v2go" Icon="/Assets/app.ico" Width="460" Height="750" MinWidth="460" MinHeight="600" FontFamily="{StaticResource UiFont}" Background="{DynamicResource Backdrop}" Foreground="{DynamicResource Ink}"
+        Title="V2Go" Icon="/Assets/app.ico" Width="460" Height="750" MinWidth="460" MinHeight="600" FontFamily="{StaticResource UiFont}" Background="{DynamicResource Backdrop}" Foreground="{DynamicResource Ink}"
         WindowStartupLocation="CenterScreen" ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="42">
     <v:MainView x:Name="View" />
 </Window>
