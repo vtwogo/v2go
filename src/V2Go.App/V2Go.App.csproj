@@ -37,7 +37,7 @@
     <UseCurrentRuntimeIdentifier>false</UseCurrentRuntimeIdentifier>
     <PublishReadyToRun>false</PublishReadyToRun>
     <ApplicationId>app.v2go</ApplicationId>
-    <ApplicationVersion>6</ApplicationVersion>
+    <ApplicationVersion>7</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidManifest>Platform/Android/AndroidManifest.xml</AndroidManifest>
@@ -57,7 +57,7 @@
     <ValidateXcodeVersion>false</ValidateXcodeVersion>
     <ApplicationId>app.v2go</ApplicationId>
     <ApplicationTitle>V2Go</ApplicationTitle>
-    <ApplicationVersion>6</ApplicationVersion>
+    <ApplicationVersion>7</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AppIcon>AppIcon</AppIcon>
     <CodesignKey>-</CodesignKey>

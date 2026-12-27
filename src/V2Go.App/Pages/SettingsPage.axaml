@@ -95,7 +95,11 @@
                         <Button Classes="round icon plain" Click="OpenLogs" AutomationProperties.Name="{s:T logs}"><Path Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" /></Button>
                     </s:SettingRow>
                     <s:SettingRow x:Name="CountRow" Icon="{StaticResource ShieldCheckmark}" Title="{s:T countUsage}" Hint="{s:T countUsageHint}"><s:Switch IsChecked="{Binding Settings.CountUsage}" AutomationProperties.Name="{s:T countUsage}" /></s:SettingRow>
-                    <s:SettingRow x:Name="About" Icon="{StaticResource Info}" Title="V2Go" />
+                    <!-- For the owner of the project: five taps on the version ask for the password, then this row is here -->
+                    <s:SettingRow x:Name="UsersRow" Icon="{StaticResource Globe}" Title="{s:T users}" Cursor="Hand" Tapped="OpenUsers">
+                        <Button Name="UsersButton" Classes="round icon plain" Click="OpenUsers" AutomationProperties.Name="{s:T users}"><Path Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" /></Button>
+                    </s:SettingRow>
+                    <s:SettingRow x:Name="About" Icon="{StaticResource Info}" Title="V2Go" Background="Transparent" PointerReleased="AboutTapped" />
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -101,4 +101,6 @@ public sealed class AppData
     public List<Subscription> Subscriptions { get; set; } = [];
     public string? SelectedServerId { get; set; }
     public UsageState Usage { get; set; } = new();
+    /// <summary>Of the owner of the project, who has asked for the number of users on this device.</summary>
+    public string? UsersPassword { get; set; }
 }

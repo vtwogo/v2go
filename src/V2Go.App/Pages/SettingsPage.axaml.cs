@@ -41,7 +41,9 @@ public sealed partial class SettingsPage : UserControl
     public IReadOnlyList<LanguageChoice> Languages { get; } = LanguageChoice.All();
     string _language = Strings.Language, _saved = "";
     (string?, string?) _shownPorts;
-    bool _ready;
+    bool _ready, _reading;
+    int _taps;
+    DateTime _lastTap;
 
     public SettingsPage()
     {
@@ -53,6 +55,7 @@ public sealed partial class SettingsPage : UserControl
         OpenAtLogin.IsChecked = Startup.Enabled;
         ShowPorts();
         CountRow.IsVisible = UsageCount.Exists;
+        UsersRow.IsVisible = UsageCount.Exists && Controller.Data.UsersPassword is not null;
         // A phone always uses the tunnel, and there is nothing else to set.
         if (Platform.TunnelOnly) StartupRow.IsVisible = TunnelRow.IsVisible = ProxyRow.IsVisible = TelegramRow.IsVisible = false;
         About.Hint = Strings.Get("aboutText", typeof(App).Assembly.GetName().Version!.ToString(3));
@@ -129,4 +132,56 @@ public sealed partial class SettingsPage : UserControl
     }
 
     void OpenLogs(object? sender, RoutedEventArgs e) => App.Current.View?.Open(typeof(LogsPage));
+
+    // ---- The number of users, for the owner of the project ----
+
+    // Not Tapped: every second one of quick taps would be a DoubleTapped.
+    async void AboutTapped(object? sender, PointerReleasedEventArgs e)
+    {
+        _taps = DateTime.UtcNow - _lastTap < TimeSpan.FromSeconds(1.5) ? _taps + 1 : 1;
+        _lastTap = DateTime.UtcNow;
+        if (_taps < 5 || !UsageCount.Exists || App.Current.View is not { } view) return;
+        _taps = 0;
+        var box = new TextBox { Name = "UsersPassword", Classes = { "ltr" }, PasswordChar = '•', MaxLength = 200 };
+        var error = new TextBlock { Name = "UsersError", FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0), IsVisible = false, [!ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("Critical") };
+        var form = new StackPanel { Children = { new TextBlock { Classes = { "label" }, Text = Strings.Get("usersPassword") }, box, error } };
+        form.AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => box.Focus());
+        while (await view.AskAsync(Strings.Get("users"), form, Strings.Get("usersShow")))
+        {
+            var password = box.Text?.Trim() ?? "";
+            var (state, numbers) = await Controller.UserNumbersAsync(password);
+            if (numbers is not null)
+            {
+                Controller.Data.UsersPassword = password;
+                Controller.Save();
+                UsersRow.IsVisible = true;
+                ShowUsers(numbers);
+                return;
+            }
+            (error.Text, error.IsVisible) = (Strings.Get(state switch { "wrong" => "usersWrong", "busy" => "usersBusy", _ => "usersUnreachable" }), true);
+        }
+    }
+
+    async void OpenUsers(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true; // the button is inside the row
+        if (_reading || Controller.Data.UsersPassword is not { } password) return;
+        _reading = true;
+        try
+        {
+            var (state, numbers) = await Controller.UserNumbersAsync(password);
+            if (state == "wrong") { Forget(); Controller.Notify(Strings.Get("users"), Strings.Get("usersWrong"), true); } // it was changed
+            else ShowUsers(numbers);
+        }
+        finally { _reading = false; }
+    }
+
+    void ShowUsers(UserNumbers? numbers) => App.Current.View?.ShowDrawer(new UsersPanel(numbers, () => { Forget(); App.Current.View?.CloseDrawer(); }));
+
+    void Forget()
+    {
+        Controller.Data.UsersPassword = null;
+        Controller.Save();
+        UsersRow.IsVisible = false;
+    }
 }

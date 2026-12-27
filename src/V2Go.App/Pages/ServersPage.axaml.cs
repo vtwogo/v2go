@@ -3,6 +3,7 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
+using Avalonia.Input.TextInput;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -181,6 +182,15 @@ public sealed partial class ServersPage : UserControl
     async void EnterCode(object? sender, RoutedEventArgs e)
     {
         var box = new TextBox { Name = "CodeBox", Classes = { "ltr" }, PlaceholderText = "ABCD-2345", FontSize = 22, FontWeight = FontWeight.SemiBold, LetterSpacing = 2, MaxLength = 12, TextAlignment = TextAlignment.Center, MinHeight = 56, VerticalContentAlignment = VerticalAlignment.Center };
+        TextInputOptions.SetShowSuggestions(box, false);
+        TextInputOptions.SetAutoCapitalization(box, true);
+        var before = "";
+        box.TextChanged += (_, _) =>
+        {
+            var (text, caret) = ShortCode.Typed(before, box.Text ?? "", box.CaretIndex);
+            before = text;
+            if (box.Text != text) (box.Text, box.CaretIndex) = (text, caret);
+        };
         var error = new TextBlock { Name = "CodeError", FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new(0, 8, 0, 0), IsVisible = false, [!ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("Critical") };
         var form = new StackPanel { Children = { new TextBlock { Classes = { "label" }, Text = Strings.Get("codeLabel") }, box, error } };
         form.AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => box.Focus());

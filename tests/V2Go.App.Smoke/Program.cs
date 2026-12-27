@@ -289,8 +289,8 @@ async Task TourAsync()
             text += System.Text.Encoding.ASCII.GetString(buffer, 0, read);
             if (text.Contains("\r\n\r\n") && (!text.StartsWith("POST") || text.Contains('}'))) break;
         }
-        if (text.StartsWith("POST /api/ping")) pings.Enqueue(text);
-        await stream.WriteAsync("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8.ToArray());
+        var ping = text.StartsWith("POST /rest/v1/rpc/ping"); if (ping) pings.Enqueue(text);
+        await stream.WriteAsync(ping ? "HTTP/1.1 200 OK\r\nContent-Length: 4\r\nConnection: close\r\n\r\n\"ok\""u8.ToArray() : "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"u8.ToArray());
     }
     _ = Task.Run(async () => { while (true) _ = Answer(await page0.AcceptTcpClientAsync()); });
     (UsageCount.Address, c.Settings.TestUrl) = (url, url);
@@ -499,9 +499,14 @@ async Task TourAsync()
             while (true)
             {
                 var x = await web.GetContextAsync();
-                if (x.Request.HttpMethod == "POST") { var f = System.Text.Json.JsonDocument.Parse(x.Request.InputStream).RootElement; keep[f.GetProperty("id").GetString()!] = f.GetProperty("data").GetString()!; x.Response.StatusCode = 204; }
-                else if (keep.TryGetValue(x.Request.QueryString["id"]!, out var d)) x.Response.OutputStream.Write(System.Text.Encoding.ASCII.GetBytes(d));
-                else x.Response.StatusCode = 404;
+                var f = System.Text.Json.JsonDocument.Parse(x.Request.InputStream).RootElement; string F(string name) => f.GetProperty(name).GetString()!; string answer;
+                switch (x.Request.Url!.Segments[^1])
+                {
+                    case "save_code": keep[F("id")] = F("data"); answer = "\"ok\""; break;
+                    case "read_code": answer = keep.TryGetValue(F("id"), out var d) ? $"{{\"state\":\"ok\",\"data\":\"{d}\"}}" : "{\"state\":\"missing\"}"; break;
+                    default: answer = F("password") == "correct horse" ? $"{{\"state\":\"ok\",\"all\":12840,\"month\":5210,\"week\":2304,\"today\":812,\"mac\":640,\"windows\":1720,\"android\":2850,\"days\":[{string.Join(',', Enumerable.Range(0, 30).Select(n => 300 + n * 17 + n % 7 * 25))}]}}" : "{\"state\":\"wrong\"}"; break;
+                }
+                x.Response.OutputStream.Write(System.Text.Encoding.ASCII.GetBytes(answer));
                 x.Response.Close();
             }
         });
@@ -521,8 +526,27 @@ async Task TourAsync()
         Check("codes can be entered", enter.IsVisible); enter.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, enter)); await Settle(700);
         Find<TextBox>("CodeBox").Text = "2222-2222"; Press(W().View.SheetOk); await Settle(1000); Shot("enter-code");
         Check("a wrong code is explained", W().View.Sheet.IsVisible && Find<TextBlock>("CodeError").Text == Strings.Get("codeNotFound"));
-        Find<TextBox>("CodeBox").Text = eight.ToLowerInvariant(); Press(W().View.SheetOk); await Settle(1000);
+        var typed = Find<TextBox>("CodeBox"); typed.Text = ""; typed.Focus(); await Settle(100);
+        foreach (var letter in eight.Replace("-", "").ToLowerInvariant()) { W().KeyTextInput(letter.ToString()); await Settle(20); }
+        Shot("typed-code"); Check("capital letters and the dash come by themselves", typed.Text == eight && typed.CaretIndex == 9, typed.Text);
+        Press(W().View.SheetOk); await Settle(1000);
         Check("the right one adds the config", !W().View.Sheet.IsVisible && ShareLink.ToLink(c.Data.Servers[0]) == link);
+        { // the number of users, for the owner
+            W().View.Open(typeof(SettingsPage)); await Settle(300); var owner = (SettingsPage)W().View.Page!; owner.Scroller.ScrollToEnd(); await Settle(300);
+            Check("the number of users is hidden from others", !owner.UsersRow.IsVisible);
+            var at0 = owner.About.TranslatePoint(new(60, owner.About.Bounds.Height / 2), W())!.Value;
+            for (var n = 0; n < 5; n++) { W().MouseDown(at0, Avalonia.Input.MouseButton.Left); W().MouseUp(at0, Avalonia.Input.MouseButton.Left); await Settle(60); }
+            await Settle(700); Check("five taps ask for the password", W().View.Sheet.IsVisible);
+            Find<TextBox>("UsersPassword").Text = "wrong"; Press(W().View.SheetOk); await Settle(900); Shot("users-password");
+            Check("a wrong password is explained", W().View.Sheet.IsVisible && Find<TextBlock>("UsersError").Text == Strings.Get("usersWrong"));
+            Find<TextBox>("UsersPassword").Text = "correct horse"; Press(W().View.SheetOk); await Settle(1200); Shot("users");
+            Check("the right one shows the numbers", W().View.Drawer.IsVisible && Find<TextBlock>("All").Text == "12,840" && owner.UsersRow.IsVisible && new DataStore(data).Load().UsersPassword == "correct horse");
+            W().View.CloseDrawer(); await Settle(600); Press(owner.UsersButton); await Settle(1000);
+            Check("then they open with one press", W().View.Drawer.IsVisible && Find<TextBlock>("Today").Text == "812");
+            Press(Find<Button>("Forget")); await Settle(700);
+            Check("and can be hidden again", !owner.UsersRow.IsVisible && new DataStore(data).Load().UsersPassword is null);
+            W().View.Open(typeof(ServersPage)); await Settle(400);
+        }
         web.Stop(); var instead = await Share(); Shot("long-code");
         Check("without the server the long code is given", instead.StartsWith("v2go-") && Find<TextBlock>("CodeHint").Text == Strings.Get("shareCodeHint"), instead);
         W().View.CloseDrawer(); await Settle(500); UsageCount.Address = ""; Strings.Use(lang); W().View.Root.FlowDirection = Strings.Direction; W().View.Open(typeof(HomePage)); await Settle(300);

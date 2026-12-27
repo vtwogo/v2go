@@ -1,0 +1,32 @@
+<UserControl x:Class="V2Go.App.Pages.UsersPanel" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services">
+    <UserControl.Styles>
+        <Style Selector="Border.tile"><Setter Property="Background" Value="#14FFFFFF" /><Setter Property="CornerRadius" Value="16" /><Setter Property="Padding" Value="16,12" /><Setter Property="Margin" Value="5" /></Style>
+        <Style Selector="TextBlock.number"><Setter Property="FontSize" Value="26" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Text" Value="–" /></Style>
+        <Style Selector="TextBlock.system"><Setter Property="FontSize" Value="15" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="DockPanel.Dock" Value="Right" /><Setter Property="Text" Value="–" /></Style>
+    </UserControl.Styles>
+    <StackPanel>
+        <TextBlock Classes="title" FontSize="20" Text="{s:T users}" TextWrapping="Wrap" />
+        <TextBlock Name="Trouble" Classes="secondary caution" Text="{s:T usersUnreachable}" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="False" />
+        <UniformGrid Columns="2" Margin="-5,14,-5,0">
+            <Border Classes="tile"><StackPanel><TextBlock Classes="secondary" Text="{s:T usersToday}" /><TextBlock Name="Today" Classes="number" /></StackPanel></Border>
+            <Border Classes="tile"><StackPanel><TextBlock Classes="secondary" Text="{s:T usersWeek}" /><TextBlock Name="Week" Classes="number" /></StackPanel></Border>
+            <Border Classes="tile"><StackPanel><TextBlock Classes="secondary" Text="{s:T usersMonth}" /><TextBlock Name="Month" Classes="number" /></StackPanel></Border>
+            <Border Classes="tile"><StackPanel><TextBlock Classes="secondary" Text="{s:T usersAll}" /><TextBlock Name="All" Classes="number" Foreground="{DynamicResource Link}" /></StackPanel></Border>
+        </UniformGrid>
+        <Border Classes="tile" Margin="0,5,0,0">
+            <StackPanel Spacing="12">
+                <DockPanel><TextBlock Name="Most" Classes="secondary" DockPanel.Dock="Right" /><TextBlock Classes="secondary" Text="{s:T usersDays}" TextWrapping="Wrap" /></DockPanel>
+                <s:BarChart x:Name="Days" Color="#5FDC84" Bars="30" Floor="1" Height="90" />
+            </StackPanel>
+        </Border>
+        <Border Classes="tile" Margin="0,10,0,0">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="secondary" Text="{s:T usersSystems}" TextWrapping="Wrap" />
+                <DockPanel><TextBlock Name="Android" Classes="system" /><TextBlock Text="Android" FontSize="15" /></DockPanel>
+                <DockPanel><TextBlock Name="Windows" Classes="system" /><TextBlock Text="Windows" FontSize="15" /></DockPanel>
+                <DockPanel><TextBlock Name="Mac" Classes="system" /><TextBlock Text="Mac" FontSize="15" /></DockPanel>
+            </StackPanel>
+        </Border>
+        <Button Name="Forget" Classes="link" Margin="0,16,0,0" Content="{s:T usersForget}" Click="ForgetPassword" />
+    </StackPanel>
+</UserControl>

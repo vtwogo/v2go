@@ -250,6 +250,13 @@ public sealed partial class AppController : ObservableObject
         catch (HttpRequestException) { return "codeUnreachable"; }
     }
 
+    /// <summary>The number of users, or why there is none: wrong, busy or unreachable.</summary>
+    public async Task<(string State, UserNumbers? Numbers)> UserNumbersAsync(string password)
+    {
+        try { return await UsageCount.ReadAsync(password, IsConnected ? _activeHttpPort : null); }
+        catch (HttpRequestException) { return ("unreachable", null); }
+    }
+
     public async Task SaveServerAsync(Server server)
     {
         var i = Data.Servers.FindIndex(s => s.Id == server.Id);

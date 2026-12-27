@@ -5,10 +5,12 @@ using Avalonia.Media.Immutable;
 
 namespace V2Go.App.Services;
 
-/// <summary>The speed of the last seconds, one bar for each, newest on the right.</summary>
+/// <summary>A number over time, such as the speed of the last seconds: one bar for each, newest on the right.</summary>
 public sealed class BarChart : Control
 {
-    const int Bars = 12;
+    public int Bars { get; set; } = 12;
+    /// <summary>The smallest number that fills the whole height. A trickle of traffic stays low.</summary>
+    public double Floor { get; set; } = 10_000;
     public static readonly StyledProperty<Color> ColorProperty = AvaloniaProperty.Register<BarChart, Color>(nameof(Color), Colors.White);
     public Color Color { get => GetValue(ColorProperty); set => SetValue(ColorProperty, value); }
     IReadOnlyList<long> _values = [];
@@ -22,7 +24,7 @@ public sealed class BarChart : Control
         const double gap = 2.5, least = 2.5;
         var width = (Bounds.Width - gap * (Bars - 1)) / Bars;
         var shown = _values.TakeLast(Bars).ToList();
-        double top = Math.Max(shown.DefaultIfEmpty().Max(), 10_000); // a trickle stays low
+        double top = Math.Max(shown.DefaultIfEmpty().Max(), Floor);
         for (var i = 0; i < Bars; i++)
         {
             var n = i - (Bars - shown.Count);

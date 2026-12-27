@@ -66,7 +66,7 @@ The app speaks nine languages. It asks on the first run, with the system languag
 
 **Sharing the VPN.** Devices on the same Wi-Fi or hotspot can use the connection through an HTTP and SOCKS5 proxy on port 10810. The app shows the steps for each device. Apps that ignore the proxy do not go through it.
 
-**Sharing a config.** "Share with a code" makes an 8-letter code that works for one hour; the config waits on the server encrypted, and the key is never sent there. Without a server address, the app makes a long code starting with `v2go-` that contains the config itself. Treat it like a password.
+**Sharing a config.** "Share with a code" makes an 8-letter code that works for one hour; the config waits in the database encrypted, and the key is never sent there. If the database can't be reached, the app makes a long code starting with `v2go-` that contains the config itself. Treat it like a password.
 
 ## Build
 
@@ -90,7 +90,8 @@ dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens ev
 | `src/V2Go.App` | The app (Avalonia). The parts for each system are in `Platform` |
 | `src/V2Go.App/Languages` | The texts. A new language needs a file here, a line in `Strings.Languages` and a column in `src/V2Go.Core/countries.txt` |
 | `website` | The landing page, with no build step. Download links and the GitHub address are at the top of `main.js`. A push to `main` publishes it on GitHub Pages, with the support address from the `SUPPORT` secret |
-| `server` | User count, short codes and the statistics page, for Vercel ([guide](server/README.md)) |
+| `database` | Short codes and the number of users, on Supabase ([guide](database/README.md)) |
+| `server` | The same for versions up to 1.0.2, on Vercel ([guide](server/README.md)) |
 
 ## Licence
 
