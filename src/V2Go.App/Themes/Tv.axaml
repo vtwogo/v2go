@@ -1,0 +1,17 @@
+<!-- Only on a television: tabs at the top, and a bright ring around whatever the remote control is on. -->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services">
+    <Style Selector="Button.round, Button.link, ToggleButton.fold"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border AdornerLayer.IsClipEnabled="False" Margin="-4" CornerRadius="24" BorderThickness="2.5" BorderBrush="{DynamicResource Accent}" /></FocusAdornerTemplate></Setter></Style>
+    <Style Selector="Button.quick"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border AdornerLayer.IsClipEnabled="False" Margin="-4" CornerRadius="22" BorderThickness="2.5" BorderBrush="{DynamicResource Accent}" /></FocusAdornerTemplate></Setter></Style>
+    <Style Selector="Button.power"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border AdornerLayer.IsClipEnabled="False" Margin="24" CornerRadius="86" BorderThickness="3" BorderBrush="{DynamicResource Accent}" /></FocusAdornerTemplate></Setter></Style>
+    <Style Selector="RadioButton.segment, TextBox, ComboBox, CheckBox"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border AdornerLayer.IsClipEnabled="False" Margin="-3" CornerRadius="15" BorderThickness="2.5" BorderBrush="{DynamicResource Accent}" /></FocusAdornerTemplate></Setter></Style>
+    <Style Selector="RadioButton.tab"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border AdornerLayer.IsClipEnabled="False" CornerRadius="20" BorderThickness="2.5" BorderBrush="{DynamicResource Accent}" /></FocusAdornerTemplate></Setter></Style>
+    <Style Selector="s|Switch"><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border AdornerLayer.IsClipEnabled="False" Margin="-5" CornerRadius="18" BorderThickness="2.5" BorderBrush="{DynamicResource Accent}" /></FocusAdornerTemplate></Setter></Style>
+    <!-- A list moves by itself and shows no ring, so the card in the row is lit -->
+    <Style Selector="ListBox.rows ListBoxItem"><Setter Property="FocusAdorner" Value="{x:Null}" /></Style>
+    <Style Selector="ListBox.rows ListBoxItem:focus Border.over"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /><Setter Property="BorderThickness" Value="2.5" /></Style>
+    <!-- A television is seen from far away -->
+    <Style Selector="TextBlock.secondary"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="RadioButton.tab"><Setter Property="FontSize" Value="14" /></Style>
+    <Style Selector="RadioButton.tab /template/ StackPanel"><Setter Property="Orientation" Value="Horizontal" /><Setter Property="Spacing" Value="8" /><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+    <Style Selector="RadioButton.tab /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+</Styles>

@@ -1,0 +1,245 @@
+code|en|fa|de|es|fr|tr|ru|ar|zh
+ad|Andorra|آندورا|Andorra|Andorra|Andorre|Andorra|Андорра|أندورا|安道尔
+ae|United Arab Emirates|امارات متحدهٔ عربی|Vereinigte Arabische Emirate|Emiratos Árabes Unidos|Émirats arabes unis|Birleşik Arap Emirlikleri|ОАЭ|الإمارات العربية المتحدة|阿拉伯联合酋长国
+af|Afghanistan|افغانستان|Afghanistan|Afganistán|Afghanistan|Afganistan|Афганистан|أفغانستان|阿富汗
+ag|Antigua & Barbuda|آنتیگوا و باربودا|Antigua und Barbuda|Antigua y Barbuda|Antigua-et-Barbuda|Antigua ve Barbuda|Антигуа и Барбуда|أنتيغوا وبربودا|安提瓜和巴布达
+ai|Anguilla|آنگویلا|Anguilla|Anguila|Anguilla|Anguilla|Ангилья|أنغويلا|安圭拉
+al|Albania|آلبانی|Albanien|Albania|Albanie|Arnavutluk|Албания|ألبانيا|阿尔巴尼亚
+am|Armenia|ارمنستان|Armenien|Armenia|Arménie|Ermenistan|Армения|أرمينيا|亚美尼亚
+ao|Angola|آنگولا|Angola|Angola|Angola|Angola|Ангола|أنغولا|安哥拉
+ar|Argentina|آرژانتین|Argentinien|Argentina|Argentine|Arjantin|Аргентина|الأرجنتين|阿根廷
+as|American Samoa|ساموآی امریکا|Amerikanisch-Samoa|Samoa Americana|Samoa américaines|Amerikan Samoası|Американское Самоа|ساموا الأمريكية|美属萨摩亚
+at|Austria|اتریش|Österreich|Austria|Autriche|Avusturya|Австрия|النمسا|奥地利
+au|Australia|استرالیا|Australien|Australia|Australie|Avustralya|Австралия|أستراليا|澳大利亚
+aw|Aruba|آروبا|Aruba|Aruba|Aruba|Aruba|Аруба|أروبا|阿鲁巴
+ax|Åland Islands|جزایر آلاند|Ålandinseln|Islas Aland|Îles Åland|Åland Adaları|Аландские о-ва|جزر آلاند|奥兰群岛
+az|Azerbaijan|جمهوری آذربایجان|Aserbaidschan|Azerbaiyán|Azerbaïdjan|Azerbaycan|Азербайджан|أذربيجان|阿塞拜疆
+ba|Bosnia & Herzegovina|بوسنی و هرزگوین|Bosnien und Herzegowina|Bosnia y Herzegovina|Bosnie-Herzégovine|Bosna-Hersek|Босния и Герцеговина|البوسنة والهرسك|波斯尼亚和黑塞哥维那
+bb|Barbados|باربادوس|Barbados|Barbados|Barbade|Barbados|Барбадос|بربادوس|巴巴多斯
+bd|Bangladesh|بنگلادش|Bangladesch|Bangladés|Bangladesh|Bangladeş|Бангладеш|بنغلاديش|孟加拉国
+be|Belgium|بلژیک|Belgien|Bélgica|Belgique|Belçika|Бельгия|بلجيكا|比利时
+bf|Burkina Faso|بورکینافاسو|Burkina Faso|Burkina Faso|Burkina Faso|Burkina Faso|Буркина-Фасо|بوركينا فاسو|布基纳法索
+bg|Bulgaria|بلغارستان|Bulgarien|Bulgaria|Bulgarie|Bulgaristan|Болгария|بلغاريا|保加利亚
+bh|Bahrain|بحرین|Bahrain|Baréin|Bahreïn|Bahreyn|Бахрейн|البحرين|巴林
+bi|Burundi|بوروندی|Burundi|Burundi|Burundi|Burundi|Бурунди|بوروندي|布隆迪
+bj|Benin|بنین|Benin|Benín|Bénin|Benin|Бенин|بنين|贝宁
+bl|St. Barthélemy|سن بارتلمی|St. Barthélemy|San Bartolomé|Saint-Barthélemy|Saint Barthelemy|Сен-Бартелеми|سان بارتليمي|圣巴泰勒米
+bm|Bermuda|برمودا|Bermuda|Bermudas|Bermudes|Bermuda|Бермудские о-ва|برمودا|百慕大
+bn|Brunei|برونئی|Brunei Darussalam|Brunéi|Brunei|Brunei|Бруней|بروناي|文莱
+bo|Bolivia|بولیوی|Bolivien|Bolivia|Bolivie|Bolivya|Боливия|بوليفيا|玻利维亚
+bq|Caribbean Netherlands|جزایر کارائیب هلند|Karibische Niederlande|Caribe neerlandés|Pays-Bas caribéens|Karayip Hollandası|Бонэйр, Синт-Эстатиус и Саба|هولندا الكاريبية|荷属加勒比区
+br|Brazil|برزیل|Brasilien|Brasil|Brésil|Brezilya|Бразилия|البرازيل|巴西
+bs|Bahamas|باهاما|Bahamas|Bahamas|Bahamas|Bahamalar|Багамы|جزر البهاما|巴哈马
+bt|Bhutan|بوتان|Bhutan|Bután|Bhoutan|Butan|Бутан|بوتان|不丹
+bw|Botswana|بوتسوانا|Botsuana|Botsuana|Botswana|Botsvana|Ботсвана|بوتسوانا|博茨瓦纳
+by|Belarus|بلاروس|Belarus|Bielorrusia|Biélorussie|Belarus|Беларусь|بيلاروس|白俄罗斯
+bz|Belize|بلیز|Belize|Belice|Belize|Belize|Белиз|بليز|伯利兹
+ca|Canada|کانادا|Kanada|Canadá|Canada|Kanada|Канада|كندا|加拿大
+cc|Cocos (Keeling) Islands|جزایر کوکوس|Kokosinseln|Islas Cocos|Îles Cocos|Cocos (Keeling) Adaları|Кокосовые о-ва|جزر كوكوس (كيلينغ)|科科斯（基林）群岛
+cd|Congo - Kinshasa|کنگو - کینشاسا|Kongo-Kinshasa|República Democrática del Congo|Congo-Kinshasa|Kongo - Kinşasa|Конго - Киншаса|الكونغو - كينشاسا|刚果（金）
+cf|Central African Republic|جمهوری افریقای مرکزی|Zentralafrikanische Republik|República Centroafricana|République centrafricaine|Orta Afrika Cumhuriyeti|Центрально-Африканская Республика|جمهورية أفريقيا الوسطى|中非共和国
+cg|Congo - Brazzaville|کنگو - برازویل|Kongo-Brazzaville|Congo|Congo-Brazzaville|Kongo - Brazavil|Конго - Браззавиль|الكونغو - برازافيل|刚果（布）
+ch|Switzerland|سوئیس|Schweiz|Suiza|Suisse|İsviçre|Швейцария|سويسرا|瑞士
+ci|Côte d’Ivoire|ساحل عاج|Côte d’Ivoire|Côte d’Ivoire|Côte d’Ivoire|Côte d’Ivoire|Кот-д’Ивуар|ساحل العاج|科特迪瓦
+ck|Cook Islands|جزایر کوک|Cookinseln|Islas Cook|Îles Cook|Cook Adaları|о-ва Кука|جزر كوك|库克群岛
+cl|Chile|شیلی|Chile|Chile|Chili|Şili|Чили|تشيلي|智利
+cm|Cameroon|کامرون|Kamerun|Camerún|Cameroun|Kamerun|Камерун|الكاميرون|喀麦隆
+cn|China|چین|China, Festland|China continental|Chine continentale|Çin ana karası|Китай континентальный|بر الصين الرئيسي|中国大陆
+co|Colombia|کلمبیا|Kolumbien|Colombia|Colombie|Kolombiya|Колумбия|كولومبيا|哥伦比亚
+cr|Costa Rica|کاستاریکا|Costa Rica|Costa Rica|Costa Rica|Kosta Rika|Коста-Рика|كوستاريكا|哥斯达黎加
+cu|Cuba|کوبا|Kuba|Cuba|Cuba|Küba|Куба|كوبا|古巴
+cv|Cape Verde|کیپ‌ورد|Cabo Verde|Cabo Verde|Cap-Vert|Cabo Verde|Кабо-Верде|الرأس الأخضر|佛得角
+cw|Curaçao|کوراسائو|Curaçao|Curazao|Curaçao|Curaçao|Кюрасао|كوراساو|库拉索
+cx|Christmas Island|جزیرهٔ کریسمس|Weihnachtsinsel|Isla de Navidad|Île Christmas|Christmas Adası|о-в Рождества|جزيرة كريسماس|圣诞岛
+cy|Cyprus|قبرس|Zypern|Chipre|Chypre|Kıbrıs|Кипр|قبرص|塞浦路斯
+cz|Czechia|چک|Tschechien|Chequia|Tchéquie|Çekya|Чехия|التشيك|捷克
+de|Germany|آلمان|Deutschland|Alemania|Allemagne|Almanya|Германия|ألمانيا|德国
+dj|Djibouti|جیبوتی|Dschibuti|Yibuti|Djibouti|Cibuti|Джибути|جيبوتي|吉布提
+dk|Denmark|دانمارک|Dänemark|Dinamarca|Danemark|Danimarka|Дания|الدانمرك|丹麦
+dm|Dominica|دومینیکا|Dominica|Dominica|Dominique|Dominika|Доминика|دومينيكا|多米尼克
+do|Dominican Republic|جمهوری دومینیکن|Dominikanische Republik|República Dominicana|République dominicaine|Dominik Cumhuriyeti|Доминиканская Республика|جمهورية الدومينيكان|多米尼加共和国
+dz|Algeria|الجزایر|Algerien|Argelia|Algérie|Cezayir|Алжир|الجزائر|阿尔及利亚
+ec|Ecuador|اکوادور|Ecuador|Ecuador|Équateur|Ekvador|Эквадор|الإكوادور|厄瓜多尔
+ee|Estonia|استونی|Estland|Estonia|Estonie|Estonya|Эстония|إستونيا|爱沙尼亚
+eg|Egypt|مصر|Ägypten|Egipto|Égypte|Mısır|Египет|مصر|埃及
+eh|Western Sahara|صحرای غربی|Westsahara|Sáhara Occidental|Sahara occidental|Batı Sahra|Западная Сахара|الصحراء الغربية|西撒哈拉
+er|Eritrea|اریتره|Eritrea|Eritrea|Érythrée|Eritre|Эритрея|إريتريا|厄立特里亚
+es|Spain|اسپانیا|Spanien|España|Espagne|İspanya|Испания|إسبانيا|西班牙
+et|Ethiopia|اتیوپی|Äthiopien|Etiopía|Éthiopie|Etiyopya|Эфиопия|إثيوبيا|埃塞俄比亚
+fi|Finland|فنلاند|Finnland|Finlandia|Finlande|Finlandiya|Финляндия|فنلندا|芬兰
+fj|Fiji|فیجی|Fidschi|Fiyi|Fidji|Fiji|Фиджи|فيجي|斐济
+fk|Falkland Islands|جزایر فالکلند|Falklandinseln|Islas Malvinas|Îles Malouines|Falkland Adaları|Фолклендские о-ва|جزر فوكلاند|福克兰群岛
+fm|Micronesia|میکرونزی|Mikronesien|Micronesia|Micronésie|Mikronezya|Микронезия|ميكرونيزيا|密克罗尼西亚
+fo|Faroe Islands|جزایر فارو|Färöer|Islas Feroe|Îles Féroé|Faroe Adaları|Фарерские о-ва|جزر فارو|法罗群岛
+fr|France|فرانسه|Frankreich|Francia|France|Fransa|Франция|فرنسا|法国
+ga|Gabon|گابن|Gabun|Gabón|Gabon|Gabon|Габон|الغابون|加蓬
+gb|United Kingdom|بریتانیا|Vereinigtes Königreich|Reino Unido|Royaume-Uni|Birleşik Krallık|Великобритания|المملكة المتحدة|英国
+gd|Grenada|گرنادا|Grenada|Granada|Grenade|Grenada|Гренада|غرينادا|格林纳达
+ge|Georgia|گرجستان|Georgien|Georgia|Géorgie|Gürcistan|Грузия|جورجيا|格鲁吉亚
+gf|French Guiana|گویان فرانسه|Französisch-Guayana|Guayana Francesa|Guyane française|Fransız Guyanası|Французская Гвиана|غويانا الفرنسية|法属圭亚那
+gg|Guernsey|گرنزی|Guernsey|Guernesey|Guernesey|Guernsey|Гернси|غيرنزي|根西岛
+gh|Ghana|غنا|Ghana|Ghana|Ghana|Gana|Гана|غانا|加纳
+gi|Gibraltar|جبل‌الطارق|Gibraltar|Gibraltar|Gibraltar|Cebelitarık|Гибралтар|جبل طارق|直布罗陀
+gl|Greenland|گرینلند|Grönland|Groenlandia|Groenland|Grönland|Гренландия|غرينلاند|格陵兰
+gm|Gambia|گامبیا|Gambia|Gambia|Gambie|Gambiya|Гамбия|غامبيا|冈比亚
+gn|Guinea|گینه|Guinea|Guinea|Guinée|Gine|Гвинея|غينيا|几内亚
+gp|Guadeloupe|گوادلوپ|Guadeloupe|Guadalupe|Guadeloupe|Guadeloupe|Гваделупа|غوادلوب|瓜德罗普
+gq|Equatorial Guinea|گینهٔ استوایی|Äquatorialguinea|Guinea Ecuatorial|Guinée équatoriale|Ekvator Ginesi|Экваториальная Гвинея|غينيا الاستوائية|赤道几内亚
+gr|Greece|یونان|Griechenland|Grecia|Grèce|Yunanistan|Греция|اليونان|希腊
+gt|Guatemala|گواتمالا|Guatemala|Guatemala|Guatemala|Guatemala|Гватемала|غواتيمالا|危地马拉
+gu|Guam|گوام|Guam|Guam|Guam|Guam|Гуам|غوام|关岛
+gw|Guinea-Bissau|گینهٔ بیسائو|Guinea-Bissau|Guinea-Bisáu|Guinée-Bissau|Gine-Bissau|Гвинея-Бисау|غينيا بيساو|几内亚比绍
+gy|Guyana|گویان|Guyana|Guyana|Guyana|Guyana|Гайана|غيانا|圭亚那
+hk|Hong Kong SAR China|هنگ‌کنگ، منطقهٔ ویژهٔ اداری چین|Hongkong|Hong Kong|Hong Kong|Hong Kong|Гонконг|هونج كونج|香港
+hn|Honduras|هندوراس|Honduras|Honduras|Honduras|Honduras|Гондурас|هندوراس|洪都拉斯
+hr|Croatia|کرواسی|Kroatien|Croacia|Croatie|Hırvatistan|Хорватия|كرواتيا|克罗地亚
+ht|Haiti|هائیتی|Haiti|Haití|Haïti|Haiti|Гаити|هايتي|海地
+hu|Hungary|مجارستان|Ungarn|Hungría|Hongrie|Macaristan|Венгрия|هنغاريا|匈牙利
+id|Indonesia|اندونزی|Indonesien|Indonesia|Indonésie|Endonezya|Индонезия|إندونيسيا|印度尼西亚
+ie|Ireland|ایرلند|Irland|Irlanda|Irlande|İrlanda|Ирландия|أيرلندا|爱尔兰
+il|Israel|اسرائیل|Israel|Israel|Israël|İsrail|Израиль|إسرائيل|以色列
+im|Isle of Man|جزیرهٔ من|Isle of Man|Isla de Man|Île de Man|Man Adası|о-в Мэн|جزيرة مان|马恩岛
+in|India|هند|Indien|India|Inde|Hindistan|Индия|الهند|印度
+io|British Indian Ocean Territory|قلمرو بریتانیا در اقیانوس هند|Chagos-Archipel|Archipiélago de Chagos|Archipel des Chagos|Chagos Takımadaları|Архипелаг Чагос|أرخببيل تشاغوس|查戈斯群岛
+iq|Iraq|عراق|Irak|Irak|Irak|Irak|Ирак|العراق|伊拉克
+ir|Iran|ایران|Iran|Irán|Iran|İran|Иран|إيران|伊朗
+is|Iceland|ایسلند|Island|Islandia|Islande|İzlanda|Исландия|آيسلندا|冰岛
+it|Italy|ایتالیا|Italien|Italia|Italie|İtalya|Италия|إيطاليا|意大利
+je|Jersey|جرزی|Jersey|Jersey|Jersey|Jersey|Джерси|جيرسي|泽西岛
+jm|Jamaica|جامائیکا|Jamaika|Jamaica|Jamaïque|Jamaika|Ямайка|جامايكا|牙买加
+jo|Jordan|اردن|Jordanien|Jordania|Jordanie|Ürdün|Иордания|الأردن|约旦
+jp|Japan|ژاپن|Japan|Japón|Japon|Japonya|Япония|اليابان|日本
+ke|Kenya|کنیا|Kenia|Kenia|Kenya|Kenya|Кения|كينيا|肯尼亚
+kg|Kyrgyzstan|قرقیزستان|Kirgisistan|Kirguistán|Kirghizstan|Kırgızistan|Киргизия|قيرغيزستان|吉尔吉斯斯坦
+kh|Cambodia|کامبوج|Kambodscha|Camboya|Cambodge|Kamboçya|Камбоджа|كمبوديا|柬埔寨
+ki|Kiribati|کیریباتی|Kiribati|Kiribati|Kiribati|Kiribati|Кирибати|كيريباتي|基里巴斯
+km|Comoros|کومور|Komoren|Comoras|Comores|Komorlar|Коморы|جزر القمر|科摩罗
+kn|St. Kitts & Nevis|سنت کیتس و نویس|St. Kitts und Nevis|San Cristóbal y Nieves|Saint-Christophe-et-Niévès|Saint Kitts ve Nevis|Сент-Китс и Невис|سانت كيتس ونيفيس|圣基茨和尼维斯
+kp|North Korea|کرهٔ شمالی|Nordkorea|Corea del Norte|Corée du Nord|Kuzey Kore|КНДР|كوريا الشمالية|朝鲜
+kr|South Korea|کرهٔ جنوبی|Südkorea|Corea del Sur|Corée du Sud|Güney Kore|Республика Корея|كوريا الجنوبية|韩国
+kw|Kuwait|کویت|Kuwait|Kuwait|Koweït|Kuveyt|Кувейт|الكويت|科威特
+ky|Cayman Islands|جزایر کِیمن|Kaimaninseln|Islas Caimán|Îles Caïmans|Cayman Adaları|о-ва Кайман|جزر كايمان|开曼群岛
+kz|Kazakhstan|قزاقستان|Kasachstan|Kazajistán|Kazakhstan|Kazakistan|Казахстан|كازاخستان|哈萨克斯坦
+la|Laos|لائوس|Laos|Laos|Laos|Laos|Лаос|لاوس|老挝
+lb|Lebanon|لبنان|Libanon|Líbano|Liban|Lübnan|Ливан|لبنان|黎巴嫩
+lc|St. Lucia|سنت لوسیا|St. Lucia|Santa Lucía|Sainte-Lucie|Saint Lucia|Сент-Люсия|سانت لوسيا|圣卢西亚
+li|Liechtenstein|لیختن‌اشتاین|Liechtenstein|Liechtenstein|Liechtenstein|Liechtenstein|Лихтенштейн|ليختنشتاين|列支敦士登
+lk|Sri Lanka|سری‌لانکا|Sri Lanka|Sri Lanka|Sri Lanka|Sri Lanka|Шри-Ланка|سريلانكا|斯里兰卡
+lr|Liberia|لیبریا|Liberia|Liberia|Liberia|Liberya|Либерия|ليبيريا|利比里亚
+ls|Lesotho|لسوتو|Lesotho|Lesoto|Lesotho|Lesotho|Лесото|ليسوتو|莱索托
+lt|Lithuania|لیتوانی|Litauen|Lituania|Lituanie|Litvanya|Литва|ليتوانيا|立陶宛
+lu|Luxembourg|لوکزامبورگ|Luxemburg|Luxemburgo|Luxembourg|Lüksemburg|Люксембург|لوكسمبورغ|卢森堡
+lv|Latvia|لتونی|Lettland|Letonia|Lettonie|Letonya|Латвия|لاتفيا|拉脱维亚
+ly|Libya|لیبی|Libyen|Libia|Libye|Libya|Ливия|ليبيا|利比亚
+ma|Morocco|مراکش|Marokko|Marruecos|Maroc|Fas|Марокко|المغرب|摩洛哥
+mc|Monaco|موناکو|Monaco|Mónaco|Monaco|Monako|Монако|موناكو|摩纳哥
+md|Moldova|مولداوی|Republik Moldau|Moldavia|Moldavie|Moldova|Молдова|مولدوفا|摩尔多瓦
+me|Montenegro|مونته‌نگرو|Montenegro|Montenegro|Monténégro|Karadağ|Черногория|الجبل الأسود|黑山
+mf|St. Martin|سنت مارتین|St. Martin|San Martín|Saint-Martin|Saint Martin|Сен-Мартен|سان مارتن|法属圣马丁
+mg|Madagascar|ماداگاسکار|Madagaskar|Madagascar|Madagascar|Madagaskar|Мадагаскар|مدغشقر|马达加斯加
+mh|Marshall Islands|جزایر مارشال|Marshallinseln|Islas Marshall|Îles Marshall|Marshall Adaları|Маршалловы о-ва|جزر مارشال|马绍尔群岛
+mk|North Macedonia|مقدونیهٔ شمالی|Nordmazedonien|Macedonia del Norte|Macédoine du Nord|Kuzey Makedonya|Северная Македония|مقدونيا الشمالية|北马其顿
+ml|Mali|مالی|Mali|Mali|Mali|Mali|Мали|مالي|马里
+mm|Myanmar (Burma)|میانمار (برمه)|Myanmar|Myanmar (Birmania)|Myanmar (Birmanie)|Myanmar (Burma)|Мьянма (Бирма)|ميانمار (بورما)|缅甸
+mn|Mongolia|مغولستان|Mongolei|Mongolia|Mongolie|Moğolistan|Монголия|منغوليا|蒙古
+mo|Macao SAR China|ماکائو، منطقهٔ ویژهٔ اداری چین|Macao|Macao|Macao|Makao|Макао|ماكاو|澳门
+mp|Northern Mariana Islands|جزایر ماریانای شمالی|Nördliche Marianen|Islas Marianas del Norte|Îles Mariannes du Nord|Kuzey Mariana Adaları|Северные Марианские о-ва|جزر ماريانا الشمالية|北马里亚纳群岛
+mq|Martinique|مارتینیک|Martinique|Martinica|Martinique|Martinik|Мартиника|جزر المارتينيك|马提尼克
+mr|Mauritania|موریتانی|Mauretanien|Mauritania|Mauritanie|Moritanya|Мавритания|موريتانيا|毛里塔尼亚
+ms|Montserrat|مونت‌سرات|Montserrat|Montserrat|Montserrat|Montserrat|Монтсеррат|مونتسرات|蒙特塞拉特
+mt|Malta|مالت|Malta|Malta|Malte|Malta|Мальта|مالطا|马耳他
+mu|Mauritius|موریس|Mauritius|Mauricio|Maurice|Mauritius|Маврикий|موريشيوس|毛里求斯
+mv|Maldives|مالدیو|Malediven|Maldivas|Maldives|Maldivler|Мальдивы|جزر المالديف|马尔代夫
+mw|Malawi|مالاوی|Malawi|Malaui|Malawi|Malavi|Малави|ملاوي|马拉维
+mx|Mexico|مکزیک|Mexiko|México|Mexique|Meksika|Мексика|المكسيك|墨西哥
+my|Malaysia|مالزی|Malaysia|Malasia|Malaisie|Malezya|Малайзия|ماليزيا|马来西亚
+mz|Mozambique|موزامبیک|Mosambik|Mozambique|Mozambique|Mozambik|Мозамбик|موزمبيق|莫桑比克
+na|Namibia|نامیبیا|Namibia|Namibia|Namibie|Namibya|Намибия|ناميبيا|纳米比亚
+nc|New Caledonia|کالدونیای جدید|Neukaledonien|Nueva Caledonia|Nouvelle-Calédonie|Yeni Kaledonya|Новая Каледония|كاليدونيا الجديدة|新喀里多尼亚
+ne|Niger|نیجر|Niger|Níger|Niger|Nijer|Нигер|النيجر|尼日尔
+nf|Norfolk Island|جزیرهٔ نورفولک|Norfolkinsel|Isla Norfolk|Île Norfolk|Norfolk Adası|о-в Норфолк|جزيرة نورفولك|诺福克岛
+ng|Nigeria|نیجریه|Nigeria|Nigeria|Nigeria|Nijerya|Нигерия|نيجيريا|尼日利亚
+ni|Nicaragua|نیکاراگوئه|Nicaragua|Nicaragua|Nicaragua|Nikaragua|Никарагуа|نيكاراغوا|尼加拉瓜
+nl|Netherlands|هلند|Niederlande|Países Bajos|Pays-Bas|Hollanda|Нидерланды|هولندا|荷兰
+no|Norway|نروژ|Norwegen|Noruega|Norvège|Norveç|Норвегия|النرويج|挪威
+np|Nepal|نپال|Nepal|Nepal|Népal|Nepal|Непал|نيبال|尼泊尔
+nr|Nauru|نائورو|Nauru|Nauru|Nauru|Nauru|Науру|ناورو|瑙鲁
+nu|Niue|نیوئه|Niue|Niue|Niue|Niue|Ниуэ|نيوي|纽埃
+nz|New Zealand|نیوزیلند|Neuseeland|Nueva Zelanda|Nouvelle-Zélande|Yeni Zelanda|Новая Зеландия|نيوزيلندا|新西兰
+om|Oman|عمان|Oman|Omán|Oman|Umman|Оман|عُمان|阿曼
+pa|Panama|پاناما|Panama|Panamá|Panama|Panama|Панама|بنما|巴拿马
+pe|Peru|پرو|Peru|Perú|Pérou|Peru|Перу|بيرو|秘鲁
+pf|French Polynesia|پلی‌نزی فرانسه|Französisch-Polynesien|Polinesia Francesa|Polynésie française|Fransız Polinezyası|Французская Полинезия|بولينيزيا الفرنسية|法属波利尼西亚
+pg|Papua New Guinea|پاپوا گینهٔ نو|Papua-Neuguinea|Papúa Nueva Guinea|Papouasie-Nouvelle-Guinée|Papua Yeni Gine|Папуа — Новая Гвинея|بابوا غينيا الجديدة|巴布亚新几内亚
+ph|Philippines|فیلیپین|Philippinen|Filipinas|Philippines|Filipinler|Филиппины|الفلبين|菲律宾
+pk|Pakistan|پاکستان|Pakistan|Pakistán|Pakistan|Pakistan|Пакистан|باكستان|巴基斯坦
+pl|Poland|لهستان|Polen|Polonia|Pologne|Polonya|Польша|بولندا|波兰
+pm|St. Pierre & Miquelon|سن پیر و میکلن|St. Pierre und Miquelon|San Pedro y Miquelón|Saint-Pierre-et-Miquelon|Saint Pierre ve Miquelon|Сен-Пьер и Микелон|سان بيير ومكويلون|圣皮埃尔和密克隆群岛
+pn|Pitcairn Islands|جزایر پیت‌کرن|Pitcairninseln|Islas Pitcairn|Îles Pitcairn|Pitcairn Adaları|о-ва Питкэрн|جزر بيتكيرن|皮特凯恩群岛
+pr|Puerto Rico|پورتوریکو|Puerto Rico|Puerto Rico|Porto Rico|Porto Riko|Пуэрто-Рико|بورتوريكو|波多黎各
+ps|Palestinian Territories|سرزمین‌های فلسطینی|Palästinensische Autonomiegebiete|Territorios Palestinos|Territoires palestiniens|Filistin Bölgeleri|Палестинские территории|الأراضي الفلسطينية|巴勒斯坦领土
+pt|Portugal|پرتغال|Portugal|Portugal|Portugal|Portekiz|Португалия|البرتغال|葡萄牙
+pw|Palau|پالائو|Palau|Palaos|Palaos|Palau|Палау|بالاو|帕劳
+py|Paraguay|پاراگوئه|Paraguay|Paraguay|Paraguay|Paraguay|Парагвай|باراغواي|巴拉圭
+qa|Qatar|قطر|Katar|Catar|Qatar|Katar|Катар|قطر|卡塔尔
+re|Réunion|رئونیون|Réunion|Reunión|La Réunion|Reunion|Реюньон|روينيون|留尼汪
+ro|Romania|رومانی|Rumänien|Rumanía|Roumanie|Romanya|Румыния|رومانيا|罗马尼亚
+rs|Serbia|صربستان|Serbien|Serbia|Serbie|Sırbistan|Сербия|صربيا|塞尔维亚
+ru|Russia|روسیه|Russland|Rusia|Russie|Rusya|Россия|روسيا|俄罗斯
+rw|Rwanda|رواندا|Ruanda|Ruanda|Rwanda|Ruanda|Руанда|رواندا|卢旺达
+sa|Saudi Arabia|عربستان سعودی|Saudi-Arabien|Arabia Saudí|Arabie saoudite|Suudi Arabistan|Саудовская Аравия|المملكة العربية السعودية|沙特阿拉伯
+sb|Solomon Islands|جزایر سلیمان|Salomonen|Islas Salomón|Îles Salomon|Solomon Adaları|Соломоновы о-ва|جزر سليمان|所罗门群岛
+sc|Seychelles|سیشل|Seychellen|Seychelles|Seychelles|Seyşeller|Сейшельские о-ва|سيشل|塞舌尔
+sd|Sudan|سودان|Sudan|Sudán|Soudan|Sudan|Судан|السودان|苏丹
+se|Sweden|سوئد|Schweden|Suecia|Suède|İsveç|Швеция|السويد|瑞典
+sg|Singapore|سنگاپور|Singapur|Singapur|Singapour|Singapur|Сингапур|سنغافورة|新加坡
+sh|St. Helena|سنت هلن|St. Helena|Santa Elena|Sainte-Hélène|Saint Helena|о-в Св. Елены|سانت هيلينا|圣赫勒拿
+si|Slovenia|اسلوونی|Slowenien|Eslovenia|Slovénie|Slovenya|Словения|سلوفينيا|斯洛文尼亚
+sj|Svalbard & Jan Mayen|سوالبارد و یان ماین|Spitzbergen und Jan Mayen|Svalbard y Jan Mayen|Svalbard et Jan Mayen|Svalbard ve Jan Mayen|Шпицберген и Ян-Майен|سفالبارد وجان ماين|斯瓦尔巴和扬马延
+sk|Slovakia|اسلواکی|Slowakei|Eslovaquia|Slovaquie|Slovakya|Словакия|سلوفاكيا|斯洛伐克
+sl|Sierra Leone|سیرالئون|Sierra Leone|Sierra Leona|Sierra Leone|Sierra Leone|Сьерра-Леоне|سيراليون|塞拉利昂
+sm|San Marino|سان‌مارینو|San Marino|San Marino|Saint-Marin|San Marino|Сан-Марино|سان مارينو|圣马力诺
+sn|Senegal|سنگال|Senegal|Senegal|Sénégal|Senegal|Сенегал|السنغال|塞内加尔
+so|Somalia|سومالی|Somalia|Somalia|Somalie|Somali|Сомали|الصومال|索马里
+sr|Suriname|سورینام|Suriname|Surinam|Suriname|Surinam|Суринам|سورينام|苏里南
+ss|South Sudan|سودان جنوبی|Südsudan|Sudán del Sur|Soudan du Sud|Güney Sudan|Южный Судан|جنوب السودان|南苏丹
+st|São Tomé & Príncipe|سائوتومه و پرینسیپ|São Tomé und Príncipe|Santo Tomé y Príncipe|Sao Tomé-et-Principe|Sao Tome ve Principe|Сан-Томе и Принсипи|ساو تومي وبرينسيبي|圣多美和普林西比
+sv|El Salvador|السالوادور|El Salvador|El Salvador|Salvador|El Salvador|Сальвадор|السلفادور|萨尔瓦多
+sx|Sint Maarten|سنت مارتن|Sint Maarten|Sint Maarten|Saint-Martin (partie néerlandaise)|Sint Maarten|Синт-Мартен|سانت مارتن|荷属圣马丁
+sy|Syria|سوریه|Syrien|Siria|Syrie|Suriye|Сирия|سوريا|叙利亚
+sz|Eswatini|اسواتینی|Eswatini|Esuatini|Eswatini|Esvatini|Эсватини|إسواتيني|斯威士兰
+tc|Turks & Caicos Islands|جزایر تورکس و کایکوس|Turks- und Caicosinseln|Islas Turcas y Caicos|Îles Turques-et-Caïques|Turks ve Caicos Adaları|Тёркс и Кайкос|جزر توركس وكايكوس|特克斯和凯科斯群岛
+td|Chad|چاد|Tschad|Chad|Tchad|Çad|Чад|تشاد|乍得
+tg|Togo|توگو|Togo|Togo|Togo|Togo|Того|توغو|多哥
+th|Thailand|تایلند|Thailand|Tailandia|Thaïlande|Tayland|Таиланд|تايلاند|泰国
+tj|Tajikistan|تاجیکستان|Tadschikistan|Tayikistán|Tadjikistan|Tacikistan|Таджикистан|طاجيكستان|塔吉克斯坦
+tk|Tokelau|توکلائو|Tokelau|Tokelau|Tokelau|Tokelau|Токелау|توكيلاو|托克劳
+tl|Timor-Leste|تیمور-لسته|Timor-Leste|Timor Oriental|Timor oriental|Timor-Leste|Восточный Тимор|تيمور - ليشتي|东帝汶
+tm|Turkmenistan|ترکمنستان|Turkmenistan|Turkmenistán|Turkménistan|Türkmenistan|Туркменистан|تركمانستان|土库曼斯坦
+tn|Tunisia|تونس|Tunesien|Túnez|Tunisie|Tunus|Тунис|تونس|突尼斯
+to|Tonga|تونگا|Tonga|Tonga|Tonga|Tonga|Тонга|تونغا|汤加
+tr|Türkiye|ترکیه|Türkei|Turquía|Turquie|Türkiye|Турция|تركيا|土耳其
+tt|Trinidad & Tobago|ترینیداد و توباگو|Trinidad und Tobago|Trinidad y Tobago|Trinité-et-Tobago|Trinidad ve Tobago|Тринидад и Тобаго|ترينيداد وتوباغو|特立尼达和多巴哥
+tv|Tuvalu|تووالو|Tuvalu|Tuvalu|Tuvalu|Tuvalu|Тувалу|توفالو|图瓦卢
+tw|Taiwan|تایوان|Taiwan|Taiwán|Taïwan|Tayvan|Тайвань|تايوان|台湾
+tz|Tanzania|تانزانیا|Tansania|Tanzania|Tanzanie|Tanzanya|Танзания|تنزانيا|坦桑尼亚
+ua|Ukraine|اوکراین|Ukraine|Ucrania|Ukraine|Ukrayna|Украина|أوكرانيا|乌克兰
+ug|Uganda|اوگاندا|Uganda|Uganda|Ouganda|Uganda|Уганда|أوغندا|乌干达
+us|United States|ایالات متحده|Vereinigte Staaten|Estados Unidos|États-Unis|Amerika Birleşik Devletleri|Соединенные Штаты Америки|الولايات المتحدة|美国
+uy|Uruguay|اروگوئه|Uruguay|Uruguay|Uruguay|Uruguay|Уругвай|أورغواي|乌拉圭
+uz|Uzbekistan|ازبکستان|Usbekistan|Uzbekistán|Ouzbékistan|Özbekistan|Узбекистан|أوزبكستان|乌兹别克斯坦
+va|Vatican City|واتیکان|Vatikanstadt|Ciudad del Vaticano|État de la Cité du Vatican|Vatikan|Ватикан|الفاتيكان|梵蒂冈
+vc|St. Vincent & Grenadines|سنت وینسنت و گرنادین|St. Vincent und die Grenadinen|San Vicente y las Granadinas|Saint-Vincent-et-les Grenadines|Saint Vincent ve Grenadinler|Сент-Винсент и Гренадины|سانت فنسنت وجزر غرينادين|圣文森特和格林纳丁斯
+ve|Venezuela|ونزوئلا|Venezuela|Venezuela|Venezuela|Venezuela|Венесуэла|فنزويلا|委内瑞拉
+vg|British Virgin Islands|جزایر ویرجین بریتانیا|Britische Jungferninseln|Islas Vírgenes Británicas|Îles Vierges britanniques|Britanya Virjin Adaları|Виргинские о-ва (Великобритания)|جزر فيرجن البريطانية|英属维尔京群岛
+vi|U.S. Virgin Islands|جزایر ویرجین ایالات متحده|Amerikanische Jungferninseln|Islas Vírgenes de EE. UU.|Îles Vierges des États-Unis|ABD Virjin Adaları|Виргинские о-ва (США)|جزر فيرجن الأمريكية|美属维尔京群岛
+vn|Vietnam|ویتنام|Vietnam|Vietnam|Viêt Nam|Vietnam|Вьетнам|فيتنام|越南
+vu|Vanuatu|وانواتو|Vanuatu|Vanuatu|Vanuatu|Vanuatu|Вануату|فانواتو|瓦努阿图
+wf|Wallis & Futuna|والیس و فوتونا|Wallis und Futuna|Wallis y Futuna|Wallis-et-Futuna|Wallis ve Futuna|Уоллис и Футуна|جزر والس وفوتونا|瓦利斯和富图纳
+ws|Samoa|ساموآ|Samoa|Samoa|Samoa|Samoa|Самоа|ساموا|萨摩亚
+xk|Kosovo|کوزوو|Kosovo|Kosovo|Kosovo|Kosova|Косово|كوسوفو|科索沃
+ye|Yemen|یمن|Jemen|Yemen|Yémen|Yemen|Йемен|اليمن|也门
+yt|Mayotte|مایوت|Mayotte|Mayotte|Mayotte|Mayotte|Майотта|مايوت|马约特
+za|South Africa|افریقای جنوبی|Südafrika|Sudáfrica|Afrique du Sud|Güney Afrika|Южно-Африканская Республика|جنوب أفريقيا|南非
+zm|Zambia|زامبیا|Sambia|Zambia|Zambie|Zambiya|Замбия|زامبيا|赞比亚
+zw|Zimbabwe|زیمبابوه|Simbabwe|Zimbabue|Zimbabwe|Zimbabve|Зимбабве|زيمبابوي|津巴布韦

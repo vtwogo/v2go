@@ -1,0 +1,65 @@
+<UserControl x:Class="V2Go.App.Pages.ShareGuide" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services">
+    <UserControl.Styles>
+        <Style Selector="Border.number"><Setter Property="Width" Value="26" /><Setter Property="Height" Value="26" /><Setter Property="CornerRadius" Value="13" /><Setter Property="Background" Value="#1F5FDC84" /><Setter Property="VerticalAlignment" Value="Top" /><Setter Property="Margin" Value="0,0,12,0" /></Style>
+        <Style Selector="Border.number > TextBlock"><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource Link}" /><Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+        <Style Selector="TextBlock.step"><Setter Property="FontSize" Value="14" /><Setter Property="LineHeight" Value="21" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0,2,0,0" /></Style>
+        <Style Selector="Border.device"><Setter Property="Background" Value="#1F5FDC84" /><Setter Property="CornerRadius" Value="12" /><Setter Property="Padding" Value="14,9" /></Style>
+        <Style Selector="Border.device > TextBlock"><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource Link}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    </UserControl.Styles>
+    <StackPanel>
+        <TextBlock Classes="title" FontSize="20" Text="{s:T shareGuide}" TextWrapping="Wrap" />
+        <!-- Two devices are involved: every step stands under the one it is done on -->
+        <Border Classes="device" Margin="0,16,0,14"><TextBlock Name="Here" Text="{s:T shareHere}" /></Border>
+        <DockPanel><Border Classes="number"><TextBlock Text="1" /></Border>
+            <StackPanel>
+                <TextBlock Name="First" Classes="step" FontWeight="SemiBold" Text="{s:T shareFirst}" />
+                <TextBlock Classes="secondary" Text="{s:T shareFirstHint}" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <Border Classes="device" Margin="0,24,0,12"><TextBlock Name="There" Text="{s:T shareThere}" /></Border>
+        <UniformGrid Name="Systems" Rows="1" Margin="-2,0,-2,18">
+            <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceIphone}" Tag="Iphone" IsChecked="True" Click="ChooseSystem" />
+            <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceAndroid}" Tag="Android" Click="ChooseSystem" />
+            <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceWindows}" Tag="Windows" Click="ChooseSystem" />
+            <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceMac}" Tag="Mac" Click="ChooseSystem" />
+            <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceTv}" Tag="Tv" Click="ChooseSystem" />
+        </UniformGrid>
+        <StackPanel Spacing="16">
+            <DockPanel><Border Classes="number"><TextBlock Text="2" /></Border><TextBlock Classes="step" Text="{s:T shareStep1}" /></DockPanel>
+            <DockPanel><Border Classes="number"><TextBlock Text="3" /></Border>
+                <StackPanel Spacing="10">
+                    <TextBlock Name="Step2" Classes="step" />
+                    <!-- What to look for: the row of the network, with the button lit -->
+                    <Border Name="Sample" Background="#14FFFFFF" CornerRadius="14" Padding="14,0" Height="46" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <DockPanel>
+                            <Panel DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <Border Name="SampleIcon" Width="32" Height="32" CornerRadius="16" Background="#2E5FDC84" BorderBrush="{DynamicResource Link}" BorderThickness="1.5"><PathIcon Name="SamplePath" Width="18" Height="18" Foreground="{DynamicResource Link}" /></Border>
+                                <Border Name="SampleWord" CornerRadius="9" Padding="10,5" Background="#2E5FDC84" BorderBrush="{DynamicResource Link}" BorderThickness="1.5"><TextBlock Text="{s:T shareDetails}" FontSize="13" Foreground="{DynamicResource Link}" /></Border>
+                            </Panel>
+                            <Path DockPanel.Dock="Left" Data="M1,5.5 A11,11 0 0 1 17,5.5 M4,8.8 A7,7 0 0 1 14,8.8 M7,12 A3,3 0 0 1 11,12" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Text="{s:T shareYour}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+            <DockPanel><Border Classes="number"><TextBlock Text="4" /></Border><TextBlock Name="Step3" Classes="step" /></DockPanel>
+            <DockPanel><Border Classes="number"><TextBlock Text="5" /></Border>
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="step" Text="{s:T shareStep4}" />
+                    <Border Name="Where" Background="#14FFFFFF" CornerRadius="16" Padding="16,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel><TextBlock Classes="secondary" Text="{s:T shareServer}" /><SelectableTextBlock Name="Server" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Left" FlowDirection="LeftToRight" /></StackPanel>
+                            <StackPanel Grid.Column="1" Margin="16,0,12,0"><TextBlock Classes="secondary" Text="{s:T sharePort}" /><SelectableTextBlock Name="Port" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Left" FlowDirection="LeftToRight" /></StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock Name="NoNetwork" Classes="secondary caution" Text="{s:T shareNoNetwork}" TextWrapping="Wrap" />
+                    <TextBlock Name="Devices" Classes="secondary" Foreground="{DynamicResource Link}" />
+                </StackPanel>
+            </DockPanel>
+            <DockPanel><Border Classes="number"><Path FlowDirection="LeftToRight" Data="M0,4.5 L3.5,8 L10.5,0.5" Stroke="{DynamicResource Link}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><TextBlock Name="Done" Classes="step" Text="{s:T shareCheck}" /></DockPanel>
+        </StackPanel>
+        <TextBlock Name="TvNote" Classes="secondary caution" Text="{s:T shareTvNote}" TextWrapping="Wrap" LineHeight="19" Margin="0,16,0,0" />
+        <TextBlock Classes="step" Text="{s:T shareAfter}" Margin="0,20,0,0" />
+        <TextBlock Classes="secondary" Text="{s:T shareTrust}" TextWrapping="Wrap" LineHeight="19" Margin="0,10,0,0" />
+    </StackPanel>
+</UserControl>

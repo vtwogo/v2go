@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+.vs/
+.idea/
+*.user
+core/
+.DS_Store
+signing/
+archive/
+design/
+docs/
+website/support.js
+*.keystore
+*.log

@@ -1,0 +1,166 @@
+<UserControl x:Class="V2Go.App.Pages.HomePage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services" xmlns:p="using:V2Go.App.Pages" x:DataType="s:AppController">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.status"><Setter Property="Foreground" Value="{DynamicResource Link}" /></Style>
+        <Style Selector="TextBlock.status.trouble"><Setter Property="Foreground" Value="{DynamicResource Caution}" /></Style>
+        <!-- The dark button in the middle of the globe. Its ring shows the state. -->
+        <Style Selector="Button.power">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Width="220" Height="220">
+                        <Border Name="Halo" Margin="36" CornerRadius="74" BoxShadow="0 0 34 2 #4556E877" Opacity="0"><Border.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.6" /></Transitions></Border.Transitions></Border>
+                        <Panel Name="Disc" Margin="34" RenderTransform="scale(1)">
+                            <Panel.Transitions><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" /></Transitions></Panel.Transitions>
+                            <Ellipse><Ellipse.Fill><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0" Color="#5A635C" /><GradientStop Offset="0.55" Color="#2C322E" /><GradientStop Offset="1" Color="#1A1E1B" /></LinearGradientBrush></Ellipse.Fill></Ellipse>
+                            <Ellipse Name="Turning" Opacity="0">
+                                <Ellipse.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.4" /></Transitions></Ellipse.Transitions>
+                                <Ellipse.Fill><ConicGradientBrush><GradientStop Offset="0" Color="#0A56E877" /><GradientStop Offset="0.55" Color="#2FA552" /><GradientStop Offset="0.9" Color="#56E877" /><GradientStop Offset="0.99" Color="#E4F5E6" /><GradientStop Offset="1" Color="#0A56E877" /></ConicGradientBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Name="Lit" Opacity="0">
+                                <Ellipse.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.6" /></Transitions></Ellipse.Transitions>
+                                <Ellipse.Fill><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Offset="0" Color="#2FA552" /><GradientStop Offset="0.5" Color="#56E877" /><GradientStop Offset="1" Color="#E4F5E6" /></LinearGradientBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Margin="8"><Ellipse.Fill><RadialGradientBrush Center="50%,8%" GradientOrigin="50%,8%" RadiusX="75%" RadiusY="75%"><GradientStop Offset="0" Color="#232B26" /><GradientStop Offset="0.55" Color="#0C0F0D" /><GradientStop Offset="1" Color="#070908" /></RadialGradientBrush></Ellipse.Fill></Ellipse>
+                            <Ellipse Name="Over" Margin="8" Fill="White" Opacity="0" />
+                            <StackPanel VerticalAlignment="Center" Spacing="8">
+                                <PathIcon Width="34" Height="34" Data="{StaticResource Power}" Foreground="White" />
+                                <TextBlock Text="{TemplateBinding Content}" FontSize="12" Foreground="#C3CAC5" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Panel>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.power:pointerover /template/ Ellipse#Over"><Setter Property="Opacity" Value="0.05" /></Style>
+        <Style Selector="Button.power:pressed /template/ Panel#Disc"><Setter Property="RenderTransform" Value="scale(0.95)" /></Style>
+        <Style Selector="Button.power.busy /template/ Ellipse#Turning"><Setter Property="Opacity" Value="1" /></Style>
+        <Style Selector="Button.power.busy.moves /template/ Ellipse#Turning">
+            <Style.Animations><Animation Duration="0:0:1.3" IterationCount="INFINITE"><KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame></Animation></Style.Animations>
+        </Style>
+        <Style Selector="Button.power.on /template/ Ellipse#Lit"><Setter Property="Opacity" Value="1" /></Style>
+        <Style Selector="Button.power.on /template/ Border#Halo"><Setter Property="Opacity" Value="1" /></Style>
+        <!-- The row of cards at the bottom -->
+        <Style Selector="Button.quick">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="5,0" />
+            <Setter Property="RenderTransform" Value="scale(1)" />
+            <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" /></Transitions></Setter>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Classes="glass" />
+                        <Border Name="Over" CornerRadius="18" Background="White" Opacity="0" />
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="14" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.quick:pointerover /template/ Border#Over"><Setter Property="Opacity" Value="0.05" /></Style>
+        <Style Selector="Button.quick:pressed"><Setter Property="RenderTransform" Value="scale(0.97)" /></Style>
+        <Style Selector="Border.badge"><Setter Property="Width" Value="30" /><Setter Property="Height" Value="30" /><Setter Property="CornerRadius" Value="15" /></Style>
+        <Style Selector="Border.badge PathIcon"><Setter Property="Width" Value="16" /><Setter Property="Height" Value="16" /><Setter Property="Foreground" Value="{DynamicResource Inverse}" /></Style>
+    </UserControl.Styles>
+    <Panel Name="Root">
+        <s:Globe x:Name="Map" />
+        <TextBlock Name="Brand" Text="v2go" FontSize="16" FontWeight="SemiBold" LetterSpacing="0.5" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" IsHitTestVisible="False" FlowDirection="LeftToRight">
+            <TextBlock.Foreground><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Offset="0.3" Color="White" /><GradientStop Offset="1" Color="#737A75" /></LinearGradientBrush></TextBlock.Foreground>
+        </TextBlock>
+        <Button Name="Connect" Classes="power" Classes.on="{Binding IsConnected}" Classes.busy="{Binding IsBusy}" Click="Toggle" HorizontalAlignment="Center" VerticalAlignment="Top" />
+        <!-- Sharing with other devices, under the button. The name opens the guide. -->
+        <Border Name="Share" IsVisible="False" Height="44" CornerRadius="22" Padding="4,0,9,0" BorderThickness="1" BorderBrush="#2A322D" Background="#F0111512" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="round plain" Background="Transparent" Height="36" Padding="12,0,8,0" Click="ShowGuide" ToolTip.Tip="{s:T shareGuide}"><TextBlock Text="{s:T shareSwitch}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" /></Button>
+                <s:Switch x:Name="ShareSwitch" Click="ToggleShare" VerticalAlignment="Center" AutomationProperties.Name="{s:T shareSwitch}" />
+            </StackPanel>
+        </Border>
+        <Grid Name="Side" RowDefinitions="Auto,*,Auto" Margin="16,58,16,94">
+            <StackPanel Name="Texts">
+                <StackPanel Name="Status" IsVisible="False" Margin="0,0,0,2">
+                    <TextBlock Classes="status" Classes.trouble="{Binding IsTrouble}" Text="{Binding StatusText}" FontSize="13" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                    <s:Clock x:Name="Time" HorizontalAlignment="Center" />
+                </StackPanel>
+                <!-- The server in use; opens the list -->
+                <Button Name="ServerName" Classes="round plain" HorizontalAlignment="Center" MaxWidth="380" Click="OpenServers" ToolTip.ShowDelay="250">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <Border Name="FlagBox" Width="22" Height="22" CornerRadius="11" ClipToBounds="True" VerticalAlignment="Center"><Image Name="Flag" Width="24" Height="24" Margin="-1" FlowDirection="LeftToRight" RenderOptions.BitmapInterpolationMode="HighQuality" /></Border>
+                        <TextBlock Name="ServerText" FontSize="16" FontWeight="Medium" MaxWidth="280" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Path Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource Muted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <Button Name="Cancel" Grid.Row="1" Classes="round glassy" IsVisible="{Binding IsBusy}" Click="Toggle" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="White" StrokeThickness="1.6" StrokeLineCap="Round" VerticalAlignment="Center" />
+                    <TextBlock Text="{s:T cancel}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Panel Name="Cards" Grid.Row="2" Height="126" MaxWidth="560">
+                <ItemsControl Name="Quick" Margin="-5,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="p:QuickCard">
+                            <Button Classes="quick" Height="126" Click="UseCard" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Tip}">
+                                <DockPanel LastChildFill="False">
+                                    <Panel DockPanel.Dock="Top" HorizontalAlignment="Left">
+                                        <Border Classes="badge" ClipToBounds="True" IsVisible="{Binding Flag, Converter={x:Static ObjectConverters.IsNotNull}}"><Image Source="{Binding Flag}" Width="32" Height="32" Margin="-1" FlowDirection="LeftToRight" RenderOptions.BitmapInterpolationMode="HighQuality" /></Border>
+                                        <Border Classes="badge" Background="White" IsVisible="{Binding Flag, Converter={x:Static ObjectConverters.IsNull}}"><PathIcon Data="{Binding Icon}" /></Border>
+                                    </Panel>
+                                    <TextBlock DockPanel.Dock="Bottom" Classes="primary" Text="{Binding Name}" FontWeight="Medium" />
+                                    <TextBlock DockPanel.Dock="Bottom" Classes="secondary" Text="{Binding Label}" />
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- Before the first config there is one thing to do -->
+                <Button Name="AddFirst" Classes="round main" IsVisible="False" Height="52" MinWidth="220" Padding="28,0" CornerRadius="26" HorizontalAlignment="Center" VerticalAlignment="Center" HorizontalContentAlignment="Center" Click="OpenServers" AutomationProperties.Name="{s:T addConfig}">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <PathIcon Data="{StaticResource Add}" Width="18" Height="18" />
+                        <TextBlock Text="{s:T addConfig}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Border Name="Safe" IsVisible="{Binding Shield, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Height="32" Padding="11,0,14,0" CornerRadius="16" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <Border.Styles><Style Selector="Border#Safe"><Style.Animations><Animation Duration="0:0:0.5" Easing="CubicEaseOut"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame></Animation></Style.Animations></Style></Border.Styles>
+                    <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0" Color="#F0151B17" /><GradientStop Offset="1" Color="#F00D110E" /></LinearGradientBrush></Border.Background>
+                    <Border.BorderBrush><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Offset="0" Color="#2E3D33" /><GradientStop Offset="1" Color="#1A211C" /></LinearGradientBrush></Border.BorderBrush>
+                    <DockPanel>
+                        <PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,7,0" Data="{StaticResource ShieldFilled}" Foreground="{DynamicResource Link}" />
+                        <Viewbox StretchDirection="DownOnly" VerticalAlignment="Center"><TextBlock Name="SafeText" Text="{Binding Shield}" FontSize="12" Foreground="{DynamicResource Link}" /></Viewbox>
+                    </DockPanel>
+                </Border>
+                <!-- The total of this session, and beside it the speed right now -->
+                <UniformGrid Name="Traffic" Rows="1" Height="70" Margin="-5,0" VerticalAlignment="Bottom">
+                    <Panel Margin="5,0">
+                        <Border Classes="glass" />
+                        <StackPanel Margin="0,0,14,0" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <s:BarChart x:Name="DownGraph" Color="#A9B0AB" Width="62" Height="22" HorizontalAlignment="Right" />
+                            <TextBlock FontSize="10.5" Foreground="{DynamicResource Muted}" Text="{Binding DownloadSpeed}" HorizontalAlignment="Right" FlowDirection="LeftToRight" />
+                        </StackPanel>
+                        <StackPanel Margin="14,0,82,0" Spacing="8" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Width="12" Height="12" Data="{StaticResource ArrowDown}" Foreground="{DynamicResource Muted}" />
+                                <TextBlock Classes="secondary" FontSize="11" Text="{s:T download}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Classes="primary" FontSize="13" FontWeight="SemiBold" Text="{Binding DownloadTotal}" HorizontalAlignment="Left" FlowDirection="LeftToRight" />
+                        </StackPanel>
+                    </Panel>
+                    <Panel Margin="5,0">
+                        <Border Classes="glass" />
+                        <StackPanel Margin="0,0,14,0" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <s:BarChart x:Name="UpGraph" Color="#A9B0AB" Width="62" Height="22" HorizontalAlignment="Right" />
+                            <TextBlock FontSize="10.5" Foreground="{DynamicResource Muted}" Text="{Binding UploadSpeed}" HorizontalAlignment="Right" FlowDirection="LeftToRight" />
+                        </StackPanel>
+                        <StackPanel Margin="14,0,82,0" Spacing="8" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Width="12" Height="12" Data="{StaticResource ArrowUp}" Foreground="{DynamicResource Muted}" />
+                                <TextBlock Classes="secondary" FontSize="11" Text="{s:T upload}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Classes="primary" FontSize="13" FontWeight="SemiBold" Text="{Binding UploadTotal}" HorizontalAlignment="Left" FlowDirection="LeftToRight" />
+                        </StackPanel>
+                    </Panel>
+                </UniformGrid>
+            </Panel>
+        </Grid>
+    </Panel>
+</UserControl>

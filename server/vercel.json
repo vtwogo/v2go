@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "headers": [{ "source": "/(fonts|flags)/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=604800" }] },
+    { "source": "/((?!stats|api).*)", "headers": [{ "key": "x-content-type-options", "value": "nosniff" }, { "key": "x-frame-options", "value": "DENY" }] }],
+  "rewrites": [{ "source": "/stats", "destination": "/api/stats" }]
+}

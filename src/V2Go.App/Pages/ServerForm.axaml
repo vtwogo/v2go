@@ -1,0 +1,40 @@
+<UserControl x:Class="V2Go.App.Pages.ServerForm" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services">
+    <StackPanel>
+        <TextBlock Name="Error" IsVisible="False" Foreground="{DynamicResource Critical}" FontSize="13" TextWrapping="Wrap" />
+        <TextBlock Classes="label" Text="{s:T name}" />
+        <TextBox Name="NameBox" />
+        <Grid ColumnDefinitions="*,8,*">
+            <StackPanel><TextBlock Classes="label" Text="{s:T protocol}" /><ComboBox Name="Protocol" SelectionChanged="Refresh" /></StackPanel>
+            <StackPanel Grid.Column="2" Name="TransportPanel"><TextBlock Classes="label" Text="{s:T transport}" /><ComboBox Name="Transport" SelectionChanged="Refresh" /></StackPanel>
+            <StackPanel Grid.Column="2" Name="MethodPanel"><TextBlock Classes="label" Text="{s:T method}" /><ComboBox Name="Method" /></StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,8,90">
+            <StackPanel><TextBlock Classes="label" Text="{s:T address}" /><TextBox Name="Address" Classes="ltr" /></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="{s:T port}" /><TextBox Name="Port" Classes="ltr" /></StackPanel>
+        </Grid>
+        <TextBlock Classes="label" Text="{s:T secret}" />
+        <TextBox Name="Secret" Classes="ltr" />
+        <Grid Name="HostPanel" ColumnDefinitions="*,8,*">
+            <StackPanel><TextBlock Classes="label" Text="{s:T host}" /><TextBox Name="Host" Classes="ltr" /></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="{s:T path}" /><TextBox Name="PathBox" Classes="ltr" /></StackPanel>
+        </Grid>
+        <StackPanel Name="TlsPanel">
+            <Grid ColumnDefinitions="*,8,*">
+                <StackPanel Name="SecurityPanel"><TextBlock Classes="label" Text="{s:T security}" /><ComboBox Name="Security" SelectionChanged="Refresh" /></StackPanel>
+                <StackPanel Grid.Column="2" Name="FlowPanel"><TextBlock Classes="label" Text="{s:T flow}" /><ComboBox Name="Flow" /></StackPanel>
+            </Grid>
+            <StackPanel Name="TlsDetails">
+                <Grid ColumnDefinitions="*,8,*">
+                    <StackPanel><TextBlock Classes="label" Text="SNI" /><TextBox Name="Sni" Classes="ltr" /></StackPanel>
+                    <StackPanel Grid.Column="2" Name="ObfsPanel"><TextBlock Classes="label" Text="{s:T obfsPassword}" /><TextBox Name="Obfs" Classes="ltr" /></StackPanel>
+                    <StackPanel Grid.Column="2" Name="FingerprintPanel"><TextBlock Classes="label" Text="{s:T fingerprint}" /><ComboBox Name="Fingerprint" /></StackPanel>
+                </Grid>
+                <Grid Name="RealityPanel" ColumnDefinitions="*,8,110">
+                    <StackPanel><TextBlock Classes="label" Text="{s:T publicKey}" /><TextBox Name="PublicKey" Classes="ltr" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="{s:T shortId}" /><TextBox Name="ShortId" Classes="ltr" /></StackPanel>
+                </Grid>
+                <CheckBox Name="Insecure" Content="{s:T insecure}" FontSize="13" Margin="0,8,0,0" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

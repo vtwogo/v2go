@@ -1,0 +1,18 @@
+<UserControl x:Class="V2Go.App.Pages.LogsPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services" xmlns:sys="using:System">
+    <DockPanel Margin="24,50,24,94">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Button DockPanel.Dock="Right" Classes="round" Click="Clear"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Delete}" Width="16" Height="16" /><TextBlock Text="{s:T clear}" /></StackPanel></Button>
+            <Button DockPanel.Dock="Right" Classes="round" Margin="8,0" Click="CopyAll"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Copy}" Width="16" Height="16" /><TextBlock Text="{s:T copyAll}" /></StackPanel></Button>
+            <Button DockPanel.Dock="Left" Classes="round icon plain" Margin="-10,0,4,0" Click="Back" ToolTip.Tip="{s:T settings}" AutomationProperties.Name="{s:T back}"><Path Data="M6,0 L0,6 L6,12" Stroke="{DynamicResource Ink}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" /></Button>
+            <TextBlock Classes="title" Text="{s:T logs}" VerticalAlignment="Center" />
+        </DockPanel>
+        <Border Classes="card" Padding="4">
+            <Panel>
+                <TextBlock Name="Empty" Classes="secondary" FontSize="13" Text="{s:T noLogs}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <ListBox s:Fade.Top="True" Name="List" Classes="rows" FlowDirection="LeftToRight">
+                    <ListBox.ItemTemplate><DataTemplate x:DataType="sys:String"><TextBlock Text="{Binding}" FontFamily="Menlo, Consolas, monospace" FontSize="11" TextWrapping="Wrap" Margin="8,2" Foreground="{DynamicResource Ink}" /></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+            </Panel>
+        </Border>
+    </DockPanel>
+</UserControl>

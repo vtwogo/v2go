@@ -1,0 +1,26 @@
+<UserControl x:Class="V2Go.App.Pages.WelcomePage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:p="using:V2Go.App.Pages" x:DataType="p:WelcomePage">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24,52,24,24">
+        <!-- In the language that is being chosen -->
+        <StackPanel Name="Head" Margin="0,0,0,18">
+            <PathIcon Data="{StaticResource LocalLanguage}" Width="34" Height="34" Foreground="{DynamicResource Success}" />
+            <TextBlock Name="Heading" Classes="title" FontSize="24" LineHeight="36" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,4" />
+            <TextBlock Name="Hint" Classes="secondary" FontSize="13" LineHeight="20" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+        <ListBox Name="List" Grid.Row="1" Classes="rows" ItemsSource="{Binding Languages}" SelectionMode="AlwaysSelected" SelectionChanged="Chosen" ScrollViewer.HorizontalScrollBarVisibility="Disabled" FlowDirection="LeftToRight">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="p:LanguageChoice">
+                    <Panel Height="46" Margin="0,3" Background="Transparent">
+                        <Border Classes="glass" Classes.lit="{Binding $parent[ListBoxItem].IsSelected}" CornerRadius="14" />
+                        <Border Classes="over" CornerRadius="14" />
+                        <DockPanel Margin="14,0">
+                            <PathIcon DockPanel.Dock="Right" Data="{StaticResource CheckmarkCircleFilled}" Width="20" Height="20" Foreground="{DynamicResource Success}" IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
+                            <Image Source="{Binding Flag}" Width="26" Height="26" Margin="0,0,12,0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            <TextBlock Classes="primary" Text="{Binding Name}" FontSize="15" FontWeight="Medium" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Panel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Name="Continue" Grid.Row="2" Classes="round main" Margin="0,14,0,0" MinHeight="46" HorizontalAlignment="Stretch" IsDefault="True" Click="Done" />
+    </Grid>
+</UserControl>

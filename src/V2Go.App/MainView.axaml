@@ -1,0 +1,75 @@
+<UserControl x:Class="V2Go.App.MainView" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services"
+             FontFamily="{StaticResource UiFont}" Background="{DynamicResource Backdrop}" Foreground="{DynamicResource Ink}">
+    <Grid Name="Root" RowDefinitions="42,*">
+        <Panel Name="Glow" Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False" FlowDirection="LeftToRight">
+            <Border Width="250" Height="620" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-190,-50,0" RenderTransform="rotate(32deg)">
+                <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Offset="0" Color="#005AB870" /><GradientStop Offset="0.5" Color="#1F5AB870" /><GradientStop Offset="0.75" Color="#0E5AB870" /><GradientStop Offset="1" Color="#005AB870" /></LinearGradientBrush></Border.Background>
+                <Border.OpacityMask><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0.2" Color="White" /><GradientStop Offset="0.55" Color="#66FFFFFF" /><GradientStop Offset="1" Color="Transparent" /></LinearGradientBrush></Border.OpacityMask>
+            </Border>
+        </Panel>
+        <ContentControl Name="Host" Grid.RowSpan="2" ClipToBounds="True" />
+        <!-- The window is dragged by its top edge -->
+        <Border Name="Caption" Background="Transparent" PointerPressed="Drag" DoubleTapped="Zoom" />
+        <!-- Tabs float above the pages, which fade out behind them -->
+        <Border Name="Fade" Grid.Row="1" Height="112" VerticalAlignment="Bottom" IsHitTestVisible="False">
+            <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0" Color="#00060807" /><GradientStop Offset="0.6" Color="#D9060807" /><GradientStop Offset="1" Color="#060807" /></LinearGradientBrush></Border.Background>
+        </Border>
+        <Border Name="Bar" Grid.Row="1" Width="309" Height="64" Margin="0,0,0,16" Padding="5" HorizontalAlignment="Center" VerticalAlignment="Bottom" CornerRadius="32" BorderThickness="1" BoxShadow="0 10 30 0 #8C000000">
+            <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0" Color="#FA191E1B" /><GradientStop Offset="1" Color="#FA101311" /></LinearGradientBrush></Border.Background>
+            <Border.BorderBrush><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Offset="0" Color="#39423C" /><GradientStop Offset="1" Color="#1D221F" /></LinearGradientBrush></Border.BorderBrush>
+            <Panel>
+                <!-- The light behind the chosen tab glides to the next one -->
+                <UniformGrid Rows="1" Columns="3" IsHitTestVisible="False">
+                    <Border Name="Light" CornerRadius="27" Background="#12FFFFFF" RenderTransform="translateX(0px)" />
+                </UniformGrid>
+                <UniformGrid Name="Nav" Rows="1" Button.Click="NavClicked">
+                    <RadioButton Classes="tab" Content="{s:T home}" s:Tab.Icon="{StaticResource Home}" s:Tab.Filled="{StaticResource HomeFilled}" IsCheckedChanged="NavChanged" />
+                    <RadioButton Classes="tab" Content="{s:T servers}" s:Tab.Icon="{StaticResource Globe}" s:Tab.Filled="{StaticResource GlobeFilled}" IsCheckedChanged="NavChanged" />
+                    <RadioButton Classes="tab" Content="{s:T settings}" s:Tab.Icon="{StaticResource Settings}" s:Tab.Filled="{StaticResource SettingsFilled}" IsCheckedChanged="NavChanged" />
+                </UniformGrid>
+            </Panel>
+        </Border>
+        <!-- A drawer from the bottom -->
+        <Panel Name="Drawer" Grid.RowSpan="2" IsVisible="False" ClipToBounds="True">
+            <Border Name="DrawerShade" Background="#A6000000" Opacity="0" Tapped="ShadeTapped" />
+            <Border Name="DrawerBox" MaxWidth="560" Margin="0,56,0,0" VerticalAlignment="Bottom" CornerRadius="28,28,0,0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1,1,1,0" BoxShadow="0 -12 40 0 #66000000">
+                <DockPanel>
+                    <Border Name="Grip" DockPanel.Dock="Top" Background="Transparent" Height="30" Cursor="Hand">
+                        <Border Width="38" Height="5" CornerRadius="2.5" Background="#4D5750" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                    <Button Name="DrawerClose" DockPanel.Dock="Bottom" Classes="round" Content="{s:T close}" Click="CloseClicked" HorizontalAlignment="Stretch" Margin="24,12,24,20" />
+                    <ScrollViewer Name="DrawerScroll" s:Fade.Top="True" HorizontalScrollBarVisibility="Disabled"><ContentControl Name="DrawerContent" Margin="24,4,24,8" /></ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Panel>
+        <!-- Questions and forms -->
+        <Panel Name="Sheet" Grid.RowSpan="2" IsVisible="False" ClipToBounds="True">
+            <Border Name="SheetShade" Background="#A6000000" Opacity="0" />
+            <Border Name="SheetBox" VerticalAlignment="Bottom" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BoxShadow="0 -12 40 0 #66000000">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <Border Name="SheetGrip" Background="Transparent" Height="30" Cursor="Hand">
+                        <Border Width="38" Height="5" CornerRadius="2.5" Background="#4D5750" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                    <TextBlock Name="SheetTitle" Grid.Row="1" Classes="title" FontSize="20" TextWrapping="Wrap" Margin="24,4,24,12" />
+                    <ScrollViewer Name="SheetScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"><ContentControl Name="SheetContent" Margin="24,4" /></ScrollViewer>
+                    <UniformGrid Grid.Row="3" Rows="1" Margin="20,20,20,20">
+                        <Button Name="SheetOk" Classes="round main" Margin="4,0" HorizontalAlignment="Stretch" />
+                        <Button Name="SheetCancel" Classes="round" Margin="4,0" HorizontalAlignment="Stretch" />
+                    </UniformGrid>
+                </Grid>
+            </Border>
+        </Panel>
+        <Border Name="ToastBox" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24,14" MaxWidth="400" Padding="14,10" CornerRadius="18" Background="{DynamicResource Fill}"
+                BorderBrush="{DynamicResource Line}" BorderThickness="1" BoxShadow="0 4 24 0 #33000000" Opacity="0" IsHitTestVisible="False" Tapped="ToastTapped" RenderTransform="translateY(-24px)" AutomationProperties.LiveSetting="Polite">
+            <Border.Transitions><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.3" /><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.3" Easing="CubicEaseOut" /></Transitions></Border.Transitions>
+            <DockPanel>
+                <Path Name="ToastMore" DockPanel.Dock="Right" Data="M0,0 L4.5,4.5 L0,9" Stroke="{DynamicResource Muted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" Margin="12,0,4,0" />
+                <PathIcon Name="ToastIcon" DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,10,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Name="ToastTitle" Classes="primary" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Name="ToastMessage" Classes="secondary" TextWrapping="Wrap" MaxLines="8" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

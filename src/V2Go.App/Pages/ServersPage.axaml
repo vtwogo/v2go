@@ -1,0 +1,120 @@
+<UserControl x:Class="V2Go.App.Pages.ServersPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services" xmlns:p="using:V2Go.App.Pages">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.ms"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource Success}" /></Style>
+        <Style Selector="TextBlock.ms.fair"><Setter Property="Foreground" Value="{DynamicResource Caution}" /></Style>
+        <Style Selector="TextBlock.ms.bad"><Setter Property="Foreground" Value="{DynamicResource Critical}" /></Style>
+    </UserControl.Styles>
+    <Grid Name="Body" Margin="24,50,16,0" RowDefinitions="Auto,Auto,Auto,*">
+        <DockPanel Margin="0,0,8,0">
+            <Button DockPanel.Dock="Right" Classes="round icon" Margin="8,0,0,0" ToolTip.Tip="{s:T updateAll}" AutomationProperties.Name="{s:T updateAll}" Click="UpdateAll"><PathIcon Data="{StaticResource ArrowSync}" /></Button>
+            <Button DockPanel.Dock="Right" Classes="round icon" Margin="8,0,0,0" ToolTip.Tip="{s:T pingAll}" AutomationProperties.Name="{s:T pingAll}" Click="PingAll"><PathIcon Data="{StaticResource TopSpeed}" /></Button>
+            <Button DockPanel.Dock="Right" Classes="round icon" Margin="8,0,0,0" ToolTip.Tip="{s:T add}" AutomationProperties.Name="{s:T add}">
+                <Button.Flyout>
+                    <MenuFlyout Placement="Bottom">
+                        <MenuItem Header="{s:T addSubscription}" Click="AddSubscription" />
+                        <MenuItem Header="{s:T addManual}" Click="AddManual" />
+                        <MenuItem Name="CodeItem" Header="{s:T enterCode}" Click="EnterCode" />
+                        <MenuItem Name="ScanItem" Header="{s:T scanQr}" Click="ScanQr" />
+                        <MenuItem Name="PictureItem" Header="{s:T addQrImage}" Click="AddQrImage" />
+                    </MenuFlyout>
+                </Button.Flyout>
+                <PathIcon Data="{StaticResource Add}" />
+            </Button>
+            <Button Name="CodeButton" DockPanel.Dock="Right" Classes="round main" IsVisible="False" Content="{s:T enterCode}" Click="EnterCode" />
+            <Button Name="PasteButton" DockPanel.Dock="Right" Classes="round main" ToolTip.Tip="{s:T pasteHint}" Click="Paste"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource ClipboardPaste}" Width="16" Height="16" /><TextBlock Text="{s:T paste}" /></StackPanel></Button>
+            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,4,0"><TextBlock Name="PageTitle" Classes="title" Text="{s:T servers}" /></Viewbox>
+        </DockPanel>
+        <Border Name="Views" Grid.Row="1" Margin="0,16,8,0" Padding="4" CornerRadius="15" Background="#E60C0F0D" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+            <UniformGrid Rows="1">
+                <RadioButton Name="Grouped" Classes="segment" Content="{s:T viewGroups}" IsChecked="True" Click="ChangeView" />
+                <RadioButton Name="Fastest" Classes="segment" Content="{s:T viewFastest}" Click="ChangeView" />
+            </UniformGrid>
+        </Border>
+        <TextBox Name="Search" Grid.Row="2" Margin="0,12,8,0" PlaceholderText="{s:T search}" TextChanged="Filter"><TextBox.InnerLeftContent><PathIcon Data="{StaticResource Search}" Width="16" Height="16" Margin="12,0,0,0" /></TextBox.InnerLeftContent></TextBox>
+        <StackPanel Name="Empty" Grid.Row="3" Margin="0,0,0,94" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="320">
+            <PathIcon Data="{StaticResource ClipboardPaste}" Width="40" Height="40" Foreground="{DynamicResource Muted}" />
+            <TextBlock Classes="primary" Text="{s:T emptyTitle}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
+            <TextBlock Name="EmptyText" Classes="secondary" Text="{s:T emptyText}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+        <ListBox s:Fade.Top="True" Name="List" Grid.Row="3" Classes="rows" Padding="0,0,0,94" Margin="-8,8,-8,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Tapped="RowTapped" KeyDown="RowKey">
+            <ListBox.DataTemplates>
+                <DataTemplate x:DataType="s:ServerGroup">
+                    <DockPanel Margin="8,8,16,8" Background="Transparent">
+                        <Button Name="More" DockPanel.Dock="Right" Classes="round icon plain" IsVisible="{Binding IsSubscription}" AutomationProperties.Name="{Binding Name}">
+                            <Button.Flyout>
+                                <MenuFlyout Placement="Bottom">
+                                    <MenuItem Header="{s:T update}" Click="UpdateGroup" />
+                                    <MenuItem Header="{s:T edit}" Click="EditGroup" />
+                                    <MenuItem Header="{s:T ping}" Click="PingGroup" />
+                                    <MenuItem Header="{s:T copyLink}" Click="CopyGroupLink" />
+                                    <Separator />
+                                    <MenuItem Header="{s:T delete}" Click="DeleteGroup" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                            <PathIcon Data="{StaticResource MoreHorizontal}" />
+                        </Button>
+                        <Arc DockPanel.Dock="Right" Classes="spin" Margin="8,0" IsVisible="{Binding IsUpdating}" />
+                        <Button DockPanel.Dock="Right" Classes="round pill go" Content="{s:T update}" IsVisible="{Binding IsWaiting}" IsEnabled="{Binding !IsUpdating}" Click="UpdateGroup" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="primary" Text="{Binding Name}" FontSize="16" FontWeight="Medium" />
+                            <TextBlock Classes="secondary" Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </DataTemplate>
+                <DataTemplate x:DataType="p:ServerRow">
+                    <Panel Background="Transparent" Margin="8,0,16,8">
+                        <Panel.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{s:T ping}" Click="PingOne" />
+                                <MenuItem Header="{s:T edit}" Click="Edit" />
+                                <MenuItem Header="{s:T copyLink}" Click="CopyLink" />
+                                <MenuItem Header="{s:T showQr}" Click="ShowQr" />
+                                <MenuItem Header="{s:T shareCode}" Click="ShowCode" />
+                                <Separator />
+                                <MenuItem Header="{s:T delete}" Click="Delete" />
+                            </ContextMenu>
+                        </Panel.ContextMenu>
+                        <Border Classes="glass" Classes.lit="{Binding Item.IsSelected}" CornerRadius="16" />
+                        <Border Classes="over" CornerRadius="16" />
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,11,6,11">
+                            <Panel Width="38" Height="38" FlowDirection="LeftToRight">
+                                <Ellipse Fill="{DynamicResource Fill}" />
+                                <PathIcon Data="{StaticResource Globe}" Width="22" Height="22" Foreground="{DynamicResource Muted}" IsVisible="{Binding Item.Flag, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <Border Width="38" Height="38" CornerRadius="19" ClipToBounds="True"><Image Source="{Binding Item.Flag}" Width="40" Height="40" Margin="-1" RenderOptions.BitmapInterpolationMode="HighQuality" /></Border>
+                            </Panel>
+                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                <TextBlock Classes="primary" Text="{Binding Item.Name}" FontSize="15" FontWeight="Medium" />
+                                <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" IsVisible="{Binding Item.IsSupported}">
+                                    <TextBlock Classes="secondary" Text="{Binding Item.Subtitle}" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight" />
+                                    <TextBlock Grid.Column="1" Classes="ms" Classes.fair="{Binding Item.LatencyLevel, Converter={x:Static p:ServersPage.Is}, ConverterParameter=Fair}" Classes.bad="{Binding Item.LatencyLevel, Converter={x:Static p:ServersPage.Is}, ConverterParameter=Bad}" Text="{Binding Item.LatencySuffix}" />
+                                </Grid>
+                                <TextBlock Classes="secondary caution" Text="{Binding Item.Warning}" IsVisible="{Binding !Item.IsSupported}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Panel Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding Item.IsSupported}">
+                                <Arc Classes="spin" IsVisible="{Binding Item.IsTesting}" />
+                                <Panel IsVisible="{Binding !Item.IsTesting}">
+                                    <Button Classes="round pill go" Content="{s:T connect}" IsVisible="{Binding !Item.IsActive}" Click="ToggleRow" />
+                                    <Button Classes="round pill go stop" Content="{s:T disconnectShort}" IsVisible="{Binding Item.IsActive}" Click="ToggleRow" />
+                                </Panel>
+                            </Panel>
+                            <Button Name="RowMore" Grid.Column="3" Classes="round icon plain" Margin="2,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Item.Name}">
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuItem Header="{s:T ping}" Click="PingOne" />
+                                        <MenuItem Header="{s:T edit}" Click="Edit" />
+                                        <MenuItem Header="{s:T copyLink}" Click="CopyLink" />
+                                        <MenuItem Header="{s:T showQr}" Click="ShowQr" />
+                                        <MenuItem Header="{s:T shareCode}" Click="ShowCode" />
+                                        <Separator />
+                                        <MenuItem Header="{s:T delete}" Click="Delete" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                                <PathIcon Data="{StaticResource MoreHorizontal}" />
+                            </Button>
+                        </Grid>
+                    </Panel>
+                </DataTemplate>
+            </ListBox.DataTemplates>
+        </ListBox>
+    </Grid>
+</UserControl>

@@ -1,0 +1,56 @@
+<Application x:Class="V2Go.App.App" Name="v2go" RequestedThemeVariant="Dark"
+             xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Backdrop" Color="#060807" />
+                    <SolidColorBrush x:Key="Card" Color="#0E110F" />
+                    <SolidColorBrush x:Key="Ink" Color="#F5F7F5" />
+                    <SolidColorBrush x:Key="Muted" Color="#969E98" />
+                    <SolidColorBrush x:Key="Inverse" Color="#0A0F0C" />
+                    <SolidColorBrush x:Key="Line" Color="#212622" />
+                    <SolidColorBrush x:Key="Fill" Color="#181C19" />
+                    <SolidColorBrush x:Key="FillPressed" Color="#272C28" />
+                    <SolidColorBrush x:Key="Accent" Color="#5BD67B" />
+                    <SolidColorBrush x:Key="Link" Color="#74DB8E" />
+                    <SolidColorBrush x:Key="SwitchOn" Color="#2E9E48" />
+                    <SolidColorBrush x:Key="Success" Color="#74DB8E" />
+                    <SolidColorBrush x:Key="Caution" Color="#F2C14E" />
+                    <SolidColorBrush x:Key="Critical" Color="#FF7A70" />
+                    <SolidColorBrush x:Key="Danger" Color="#D6483D" />
+                    <!-- Names used by the Fluent theme -->
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#0E110F" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0E110F" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0E110F" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#272C28" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#434B45" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#181C19" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#1E2320" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#272C28" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#272C28" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#434B45" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#434B45" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#131714" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#2C322D" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#131714" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#2C322D" />
+                    <SolidColorBrush x:Key="ToolTipBackground" Color="#181C19" />
+                    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#2C322D" />
+                    <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#434B45" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary.MergedDictionaries><ResourceInclude Source="/Themes/Icons.axaml" /></ResourceDictionary.MergedDictionaries>
+            <!-- Inter has no Arabic letters, so Persian text falls through to Vazirmatn. -->
+            <FontFamily x:Key="UiFont">avares://v2go/Assets/Fonts#Inter, avares://v2go/Assets/Fonts#Vazirmatn</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#2F9E50" RegionColor="#0E110F" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="/Themes/Styles.axaml" />
+    </Application.Styles>
+</Application>

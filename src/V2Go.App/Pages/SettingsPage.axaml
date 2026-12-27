@@ -1,0 +1,103 @@
+<UserControl x:Class="V2Go.App.Pages.SettingsPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services" xmlns:p="using:V2Go.App.Pages" x:DataType="p:SettingsPage">
+    <UserControl.Styles>
+        <Style Selector="TextBox.rules"><Setter Property="AcceptsReturn" Value="True" /><Setter Property="Height" Value="84" /><Setter Property="Margin" Value="0,4,0,12" /><Setter Property="FlowDirection" Value="LeftToRight" /></Style>
+        <Style Selector="ToggleButton.fold">
+            <Setter Property="Template"><ControlTemplate><Border Width="38" Height="38" CornerRadius="19" Background="Transparent">
+                <Path Name="Chevron" Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(0deg)">
+                    <Path.Transitions><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" /></Transitions></Path.Transitions>
+                </Path></Border></ControlTemplate></Setter>
+        </Style>
+        <Style Selector="ToggleButton.fold:checked /template/ Path#Chevron"><Setter Property="RenderTransform" Value="rotate(180deg)" /></Style>
+    </UserControl.Styles>
+    <ScrollViewer s:Fade.Top="True" Name="Scroller" Margin="0,42,0,0">
+        <StackPanel Name="Body" Margin="24,8,24,98" MaxWidth="760">
+            <TextBlock Classes="title" Text="{s:T settings}" />
+            <TextBlock Classes="section" Text="{s:T general}" />
+            <Border Classes="card">
+                <StackPanel>
+                    <s:SettingRow Icon="{StaticResource LocalLanguage}" Title="{s:T language}">
+                        <ComboBox Name="LanguageBox" Width="160" MaxDropDownHeight="380" ItemsSource="{Binding Languages}" AutomationProperties.Name="{s:T language}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="p:LanguageChoice">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Image Source="{Binding Flag}" Width="20" Height="20" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </s:SettingRow>
+                    <s:SettingRow x:Name="StartupRow" Icon="{StaticResource Rocket}" Title="{s:T startup}"><s:Switch x:Name="OpenAtLogin" AutomationProperties.Name="{s:T startup}" /></s:SettingRow>
+                    <s:SettingRow Icon="{StaticResource TopSpeed}" Title="{s:T autoFastest}"><s:Switch IsChecked="{Binding Settings.AutoSelectFastest}" AutomationProperties.Name="{s:T autoFastest}" /></s:SettingRow>
+                    <s:SettingRow Icon="{StaticResource Flash}" Title="{s:T connectOnLaunch}"><s:Switch IsChecked="{Binding Settings.ConnectOnLaunch}" AutomationProperties.Name="{s:T connectOnLaunch}" /></s:SettingRow>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="{s:T routing}" />
+            <Border Classes="card">
+                <StackPanel>
+                    <s:SettingRow Classes="stacked" Icon="{StaticResource Globe}" Title="{s:T myCountry}" Hint="{s:T myCountryHint}">
+                        <!-- Typing the first letters finds a country -->
+                        <ComboBox Name="CountryBox" Width="260" MaxDropDownHeight="320" ItemsSource="{Binding Countries}" IsTextSearchEnabled="True" TextSearch.TextBinding="{Binding Name, DataType=p:CountryChoice}" AutomationProperties.Name="{s:T myCountry}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="p:CountryChoice">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Image Source="{Binding Flag}" Width="20" Height="20" IsVisible="{Binding Flag, Converter={x:Static ObjectConverters.IsNotNull}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </s:SettingRow>
+                    <s:SettingRow Icon="{StaticResource ShieldCheckmark}" Title="{s:T blockAds}"><s:Switch IsChecked="{Binding Settings.BlockAds}" AutomationProperties.Name="{s:T blockAds}" /></s:SettingRow>
+                    <s:SettingRow Icon="{StaticResource AppsListDetail}" Title="{s:T customRules}" Hint="{s:T customRulesHint}"><ToggleButton Name="ShowRules" Classes="fold" AutomationProperties.Name="{s:T customRules}" /></s:SettingRow>
+                    <StackPanel Name="Rules" Margin="64,4,16,4" IsVisible="{Binding #ShowRules.IsChecked}">
+                        <TextBlock Classes="secondary" Text="{s:T ruleDirect}" />
+                        <TextBox Classes="rules" Text="{Binding Settings.DirectRules}" AutomationProperties.Name="{s:T ruleDirect}" />
+                        <TextBlock Classes="secondary" Text="{s:T ruleProxy}" />
+                        <TextBox Classes="rules" Text="{Binding Settings.ProxyRules}" AutomationProperties.Name="{s:T ruleProxy}" />
+                        <TextBlock Classes="secondary" Text="{s:T ruleBlock}" />
+                        <TextBox Classes="rules" Text="{Binding Settings.BlockRules}" AutomationProperties.Name="{s:T ruleBlock}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="{s:T network}" />
+            <Border Classes="card">
+                <StackPanel>
+                    <s:SettingRow x:Name="TunnelRow" Icon="{StaticResource ShieldCheckmark}" Title="{s:T fullTunnel}"><s:Switch x:Name="TunnelSwitch" IsChecked="{Binding Settings.FullTunnel}" AutomationProperties.Name="{s:T fullTunnel}" /></s:SettingRow>
+                    <!-- What happens with the switch as it is -->
+                    <Panel Name="TunnelNote" Margin="64,0,16,14" IsVisible="{Binding #TunnelRow.IsVisible}">
+                        <Border Name="TunnelOn" IsVisible="{Binding #TunnelSwitch.IsChecked}" CornerRadius="12" Padding="12,10" Background="#145FDC84" BorderBrush="#335FDC84" BorderThickness="1">
+                            <DockPanel><PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,10,0" VerticalAlignment="Top" Data="{StaticResource ShieldFilled}" Foreground="{DynamicResource Link}" /><TextBlock Text="{s:T fullTunnelOn}" FontSize="12.5" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource Link}" /></DockPanel>
+                        </Border>
+                        <Border Name="TunnelOff" IsVisible="{Binding !#TunnelSwitch.IsChecked}" CornerRadius="12" Padding="12,10" Background="#1AFF9F3A" BorderBrush="#40FF9F3A" BorderThickness="1">
+                            <DockPanel><PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,10,0" VerticalAlignment="Top" Data="{StaticResource ErrorCircleFilled}" Foreground="{DynamicResource Caution}" /><TextBlock Text="{s:T fullTunnelOff}" FontSize="12.5" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource Caution}" /></DockPanel>
+                        </Border>
+                    </Panel>
+                    <!-- The tunnel carries everything, so there is no proxy to set -->
+                    <s:SettingRow x:Name="ProxyRow" Icon="{StaticResource Globe}" Title="{s:T systemProxy}" Hint="{s:T systemProxyHint}" IsVisible="{Binding !#TunnelSwitch.IsChecked}"><s:Switch IsChecked="{Binding Settings.SetSystemProxy}" AutomationProperties.Name="{s:T systemProxy}" /></s:SettingRow>
+                    <s:SettingRow x:Name="TelegramRow" Classes="stacked" Icon="{StaticResource Send}" Title="{s:T telegram}" Hint="{s:T telegramHint}"><Button Classes="round pill" Content="{s:T telegramConnect}" Click="ConnectTelegram" /></s:SettingRow>
+                    <s:SettingRow Icon="{StaticResource Router}" Title="{s:T share}" Hint="{s:T shareHint}"><s:Switch IsChecked="{Binding Settings.AllowLan}" AutomationProperties.Name="{s:T share}" /></s:SettingRow>
+                    <Button Name="ShareHow" Classes="link" Margin="64,-6,16,12" Click="ShowShareGuide" Content="{s:T shareHow}" />
+                    <s:SettingRow Icon="{StaticResource Link}" Title="{s:T mux}" Hint="{s:T muxHint}"><s:Switch IsChecked="{Binding Settings.Mux}" AutomationProperties.Name="{s:T mux}" /></s:SettingRow>
+                    <s:SettingRow Classes="stacked" Icon="{StaticResource NetworkCheck}" Title="DNS"><TextBox Classes="ltr" Width="260" Text="{Binding Settings.Dns}" AutomationProperties.Name="DNS" /></s:SettingRow>
+                    <s:SettingRow Classes="stacked" Icon="{StaticResource DesktopArrowRight}" Title="HTTP / SOCKS5">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" Spacing="8"><TextBox Name="HttpPort" Width="110" AutomationProperties.Name="HTTP" /><TextBox Name="SocksPort" Width="110" AutomationProperties.Name="SOCKS5" /></StackPanel>
+                    </s:SettingRow>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="{s:T about}" />
+            <Border Classes="card">
+                <StackPanel>
+                    <s:SettingRow x:Name="LogsRow" Icon="{StaticResource DocumentText}" Title="{s:T logs}" Hint="{s:T logsHint}" Cursor="Hand" Tapped="OpenLogs">
+                        <Button Classes="round icon plain" Click="OpenLogs" AutomationProperties.Name="{s:T logs}"><Path Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" /></Button>
+                    </s:SettingRow>
+                    <s:SettingRow x:Name="CountRow" Icon="{StaticResource ShieldCheckmark}" Title="{s:T countUsage}" Hint="{s:T countUsageHint}"><s:Switch IsChecked="{Binding Settings.CountUsage}" AutomationProperties.Name="{s:T countUsage}" /></s:SettingRow>
+                    <s:SettingRow x:Name="About" Icon="{StaticResource Info}" Title="v2go" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

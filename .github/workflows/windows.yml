@@ -1,0 +1,22 @@
+name: windows
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: ./build.sh x64
+      - name: Tests against the real cores
+        run: CORE_DIR="$(cygpath -w "$PWD/dist/windows-x64/v2go/core")" dotnet test tests/V2Go.Core.Tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2go-windows-x64
+          path: dist/*.zip

@@ -1,0 +1,106 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One app for Windows, macOS and Android (-p:AppOs=android, see build-android.sh). Platform/ holds what differs: the system proxy or VPN, starting at login and ending the core. -->
+  <PropertyGroup>
+    <AppOs Condition="'$(AppOs)' == '' and $(RuntimeIdentifier.StartsWith('win'))">win</AppOs>
+    <AppOs Condition="'$(AppOs)' == '' and $(RuntimeIdentifier.StartsWith('osx'))">mac</AppOs>
+    <AppOs Condition="'$(AppOs)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win</AppOs>
+    <AppOs Condition="'$(AppOs)' == ''">mac</AppOs>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>v2go</AssemblyName>
+    <RootNamespace>V2Go.App</RootNamespace>
+    <Product>v2go</Product>
+    <AssemblyTitle>v2go</AssemblyTitle>
+    <!-- Compiled ahead for published builds: otherwise the first opening of a page and the first connection stutter. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AppOs)' == 'mac'"><DefineConstants>$(DefineConstants);MACOS</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="'$(AppOs)' == 'win'">
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AppOs)' == 'android'">
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <!-- Avalonia draws with a clock that Android has since version 7. -->
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <!-- arm64 for phones, arm for televisions, most of which run 32-bit apps only -->
+    <AndroidCpu Condition="'$(AndroidCpu)' == ''">arm64</AndroidCpu>
+    <ListFiles Condition="'$(ListFiles)' == ''">$(CoreFiles)</ListFiles>
+    <CoreAbi>arm64-v8a</CoreAbi>
+    <CoreAbi Condition="'$(AndroidCpu)' == 'arm'">armeabi-v7a</CoreAbi>
+    <RuntimeIdentifiers>android-$(AndroidCpu)</RuntimeIdentifiers>
+    <!-- Otherwise publishing asks for the runtime of the building computer as well. -->
+    <PublishRuntimeIdentifier>android-$(AndroidCpu)</PublishRuntimeIdentifier>
+    <UseCurrentRuntimeIdentifier>false</UseCurrentRuntimeIdentifier>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <ApplicationId>app.v2go</ApplicationId>
+    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidManifest>Platform/Android/AndroidManifest.xml</AndroidManifest>
+    <MonoAndroidResourcePrefix>Platform/Android/res</MonoAndroidResourcePrefix>
+    <EnableDefaultAndroidItems>false</EnableDefaultAndroidItems>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- The cores are programs, and only unpacked files can be run. -->
+    <AndroidExtractNativeLibs>true</AndroidExtractNativeLibs>
+  </PropertyGroup>
+  <!-- Only the look so far, for the simulator (run-ios.sh): a VPN on an iPhone needs a network extension and a paid developer account. -->
+  <PropertyGroup Condition="'$(AppOs)' == 'ios'">
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-ios26.0</TargetFramework>
+    <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>iossimulator-arm64</RuntimeIdentifier>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <ApplicationId>app.v2go</ApplicationId>
+    <ApplicationTitle>v2go</ApplicationTitle>
+    <ApplicationVersion>4</ApplicationVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <AppIcon>AppIcon</AppIcon>
+    <CodesignKey>-</CodesignKey>
+    <CodesignExtraArgs>--timestamp=none</CodesignExtraArgs>
+    <EnableDefaultiOSItems>false</EnableDefaultiOSItems>
+    <!-- Trimming rewrites the system library on every build, and libraries compiled against the previous one then refuse to load -->
+    <MtouchLink>None</MtouchLink>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(AppOs)' == 'ios'">
+    <PackageReference Include="Avalonia.iOS" Version="12.2.2" />
+    <!-- The drawing library itself; Avalonia.iOS does not bring it along. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.iOS" Version="3.119.4" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.iOS" Version="8.3.1.3" />
+    <None Include="Platform/iOS/Info.plist" LogicalName="Info.plist" />
+    <ImageAsset Include="Platform/iOS/Assets.xcassets/**" LogicalName="Assets.xcassets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Remove="Program.cs" />
+    <!-- Their names clash with those of Avalonia -->
+    <Using Remove="UIKit;Foundation;CoreGraphics;CoreFoundation" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AppOs)' == 'android'">
+    <PackageReference Include="Avalonia.Android" Version="12.2.2" />
+    <AndroidResource Include="Platform/Android/res/**" />
+    <!-- Put there by build-android.sh -->
+    <AndroidNativeLibrary Include="$(CoreFiles)/libv2ray.so;$(CoreFiles)/libxray.so" Abi="$(CoreAbi)" />
+    <AndroidAsset Include="$(ListFiles)/geoip.dat;$(ListFiles)/geosite.dat" LogicalName="%(Filename)%(Extension)" />
+    <AndroidAsset Include="Platform/Android/roots.pem" LogicalName="roots.pem" />
+    <Compile Remove="Program.cs" />
+    <!-- Their names clash with those of Avalonia -->
+    <Using Remove="Android.App;Android.Widget;Android.OS.Bundle" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" Condition="'$(AppOs)' != 'android' and '$(AppOs)' != 'ios'" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.*" />
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    <ProjectReference Include="../V2Go.Core/V2Go.Core.csproj" />
+    <Compile Remove="Platform/Windows/**" Condition="'$(AppOs)' != 'win'" />
+    <Compile Remove="Platform/Mac/**" Condition="'$(AppOs)' != 'mac'" />
+    <Compile Remove="Platform/Android/**" Condition="'$(AppOs)' != 'android'" />
+    <Compile Remove="Platform/iOS/**" Condition="'$(AppOs)' != 'ios'" />
+    <EmbeddedResource Include="Languages/*.txt" LogicalName="Languages/%(Filename).txt" WithCulture="false" />
+    <AvaloniaResource Include="Assets/**" Exclude="Assets/Fonts/*.txt" />
+    <InternalsVisibleTo Include="V2Go.App.Smoke" />
+  </ItemGroup>
+</Project>

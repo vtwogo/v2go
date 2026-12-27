@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><RootNamespace>V2Go.Smoke</RootNamespace><DefineConstants Condition="'$(AppOs)' != 'win'">$(DefineConstants);MACOS</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <ProjectReference Include="../../src/V2Go.App/V2Go.App.csproj" />
+  </ItemGroup>
+</Project>

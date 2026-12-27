@@ -1,0 +1,9 @@
+<UserControl x:Class="V2Go.App.Pages.SubscriptionForm" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="using:V2Go.App.Services">
+    <StackPanel>
+        <TextBlock Classes="label" Text="{s:T url}" />
+        <TextBox Name="Url" Classes="ltr" PlaceholderText="https://" />
+        <TextBlock Name="Error" Foreground="{DynamicResource Critical}" FontSize="13" Text="{s:T badAddress}" TextWrapping="Wrap" Margin="0,6,0,0" IsVisible="False" />
+        <TextBlock Classes="label" Text="{s:T name}" />
+        <TextBox Name="NameBox" PlaceholderText="{s:T optional}" />
+    </StackPanel>
+</UserControl>
