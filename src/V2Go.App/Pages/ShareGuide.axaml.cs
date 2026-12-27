@@ -19,10 +19,21 @@ public sealed partial class ShareGuide : UserControl
         InitializeComponent();
         _look.Tick += async (_, _) => await RefreshAsync();
         Choose("Iphone");
+        // A Mac or a television is mostly on the Wi-Fi at home, and can rarely make a hotspot.
+        var wifi = Look.Tv || OperatingSystem.IsMacOS();
+        (ByWifi.IsChecked, ByHotspot.IsChecked) = (wifi, !wifi);
+        ShowWay(wifi);
     }
 
     protected override async void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); _look.Start(); await RefreshAsync(); }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { _look.Stop(); base.OnDetachedFromVisualTree(e); }
+
+    void ChooseWay(object? sender, RoutedEventArgs e) => ShowWay(sender == ByWifi);
+    void ShowWay(bool wifi)
+    {
+        var way = wifi ? "Wifi" : "Hotspot";
+        (WayHint.Text, First.Text, FirstHint.Text, Step1.Text, Your.Text) = (Strings.Get($"shareWay{way}Hint"), Strings.Get("shareFirst" + way), Strings.Get($"shareFirst{way}Hint"), Strings.Get("shareStep" + way), Strings.Get("shareYour" + way));
+    }
 
     void ChooseSystem(object? sender, RoutedEventArgs e) => Choose((string)((Control)sender!).Tag!);
     void Choose(string system)

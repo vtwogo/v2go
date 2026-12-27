@@ -8,24 +8,32 @@
     </UserControl.Styles>
     <StackPanel>
         <TextBlock Classes="title" FontSize="20" Text="{s:T shareGuide}" TextWrapping="Wrap" />
+        <!-- The two ways differ in the first steps, so only those of the chosen one are shown -->
+        <Border Background="#14FFFFFF" CornerRadius="14" Padding="4" Margin="0,16,0,0">
+            <UniformGrid Name="Ways" Rows="1">
+                <RadioButton Name="ByHotspot" Classes="segment way" Padding="4,0" Content="{s:T shareWayHotspot}" Click="ChooseWay" />
+                <RadioButton Name="ByWifi" Classes="segment way" Padding="4,0" Content="{s:T shareWayWifi}" Click="ChooseWay" />
+            </UniformGrid>
+        </Border>
+        <TextBlock Name="WayHint" Classes="secondary" TextWrapping="Wrap" LineHeight="19" Margin="4,10,4,0" />
         <!-- Two devices are involved: every step stands under the one it is done on -->
         <Border Classes="device" Margin="0,16,0,14"><TextBlock Name="Here" Text="{s:T shareHere}" /></Border>
         <DockPanel><Border Classes="number"><TextBlock Text="1" /></Border>
             <StackPanel>
-                <TextBlock Name="First" Classes="step" FontWeight="SemiBold" Text="{s:T shareFirst}" />
-                <TextBlock Classes="secondary" Text="{s:T shareFirstHint}" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+                <TextBlock Name="First" Classes="step" FontWeight="SemiBold" />
+                <TextBlock Name="FirstHint" Classes="secondary" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
             </StackPanel>
         </DockPanel>
         <Border Classes="device" Margin="0,24,0,12"><TextBlock Name="There" Text="{s:T shareThere}" /></Border>
         <UniformGrid Name="Systems" Rows="1" Margin="-2,0,-2,18">
-            <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceIphone}" Tag="Iphone" IsChecked="True" Click="ChooseSystem" />
+            <RadioButton Classes="segment" Padding="4,0" Name="Iphone" Content="{s:T deviceIphone}" Tag="Iphone" IsChecked="True" Click="ChooseSystem" />
             <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceAndroid}" Tag="Android" Click="ChooseSystem" />
             <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceWindows}" Tag="Windows" Click="ChooseSystem" />
             <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceMac}" Tag="Mac" Click="ChooseSystem" />
             <RadioButton Classes="segment" Padding="4,0" Content="{s:T deviceTv}" Tag="Tv" Click="ChooseSystem" />
         </UniformGrid>
         <StackPanel Spacing="16">
-            <DockPanel><Border Classes="number"><TextBlock Text="2" /></Border><TextBlock Classes="step" Text="{s:T shareStep1}" /></DockPanel>
+            <DockPanel><Border Classes="number"><TextBlock Text="2" /></Border><TextBlock Name="Step1" Classes="step" /></DockPanel>
             <DockPanel><Border Classes="number"><TextBlock Text="3" /></Border>
                 <StackPanel Spacing="10">
                     <TextBlock Name="Step2" Classes="step" />
@@ -37,7 +45,7 @@
                                 <Border Name="SampleWord" CornerRadius="9" Padding="10,5" Background="#2E5FDC84" BorderBrush="{DynamicResource Link}" BorderThickness="1.5"><TextBlock Text="{s:T shareDetails}" FontSize="13" Foreground="{DynamicResource Link}" /></Border>
                             </Panel>
                             <Path DockPanel.Dock="Left" Data="M1,5.5 A11,11 0 0 1 17,5.5 M4,8.8 A7,7 0 0 1 14,8.8 M7,12 A3,3 0 0 1 11,12" Stroke="{DynamicResource Muted}" StrokeThickness="1.8" StrokeLineCap="Round" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <TextBlock Text="{s:T shareYour}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Name="Your" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                     </Border>
                 </StackPanel>

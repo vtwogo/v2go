@@ -37,6 +37,8 @@
             </ControlTemplate>
         </Setter>
     </Style>
+    <!-- Closes a drawer or a question: grey, to be seen on the dark ground -->
+    <Style Selector="Button.round.soft"><Setter Property="Background" Value="#2B312D" /><Setter Property="BorderBrush" Value="#3B433E" /></Style>
     <Style Selector="Button.round:pointerover /template/ Border#Over"><Setter Property="Opacity" Value="0.07" /></Style>
     <Style Selector="Button.round:pressed /template/ Border#Over"><Setter Property="Opacity" Value="0.16" /></Style>
     <Style Selector="Button.round:pressed"><Setter Property="RenderTransform" Value="scale(0.96)" /></Style>
@@ -139,6 +141,9 @@
     </Style>
     <Style Selector="RadioButton.segment:pointerover /template/ Border#Fill"><Setter Property="Background" Value="{DynamicResource Fill}" /></Style>
         <Style Selector="RadioButton.segment:checked /template/ Border#Fill"><Setter Property="Background" Value="#1D2420" /></Style>
+
+    <!-- The choice between two ways stands on a light ground, so the chosen one is green -->
+    <Style Selector="RadioButton.segment.way:checked /template/ Border#Fill"><Setter Property="Background" Value="#24583A" /></Style>
 
     <!-- Tab bar -->
     <Style Selector="RadioButton.tab">

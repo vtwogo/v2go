@@ -37,7 +37,7 @@
                     <Border Name="Grip" DockPanel.Dock="Top" Background="Transparent" Height="30" Cursor="Hand">
                         <Border Width="38" Height="5" CornerRadius="2.5" Background="#4D5750" VerticalAlignment="Center" HorizontalAlignment="Center" />
                     </Border>
-                    <Button Name="DrawerClose" DockPanel.Dock="Bottom" Classes="round" Content="{s:T close}" Click="CloseClicked" HorizontalAlignment="Stretch" Margin="24,12,24,20" />
+                    <Button Name="DrawerClose" DockPanel.Dock="Bottom" Classes="round soft" Content="{s:T close}" Click="CloseClicked" HorizontalAlignment="Stretch" Margin="24,12,24,20" />
                     <ScrollViewer Name="DrawerScroll" s:Fade.Top="True" HorizontalScrollBarVisibility="Disabled"><ContentControl Name="DrawerContent" Margin="24,4,24,8" /></ScrollViewer>
                 </DockPanel>
             </Border>
@@ -54,7 +54,7 @@
                     <ScrollViewer Name="SheetScroll" Grid.Row="2" HorizontalScrollBarVisibility="Disabled"><ContentControl Name="SheetContent" Margin="24,4" /></ScrollViewer>
                     <UniformGrid Grid.Row="3" Rows="1" Margin="20,20,20,20">
                         <Button Name="SheetOk" Classes="round main" Margin="4,0" HorizontalAlignment="Stretch" />
-                        <Button Name="SheetCancel" Classes="round" Margin="4,0" HorizontalAlignment="Stretch" />
+                        <Button Name="SheetCancel" Classes="round soft" Margin="4,0" HorizontalAlignment="Stretch" />
                     </UniformGrid>
                 </Grid>
             </Border>

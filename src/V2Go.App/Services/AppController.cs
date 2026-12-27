@@ -93,9 +93,9 @@ public sealed partial class AppController : ObservableObject
     (int Http, int Socks) _guestPorts;
     /// <summary>Seconds without an answer from the server until it is asked whether it is still there. Longer each time it was, so that an idle phone can rest.</summary>
     public static int Patience { get; set; } = 30;
-    int _quiet, _patience;
+    int _quiet, _patience, _heard;
     bool _asking;
-    DateTime _askedAt;
+    DateTime _askedAt, _heardAt;
 
     public AppData Data { get; }
     public AppSettings Settings => Data.Settings;
@@ -484,7 +484,7 @@ public sealed partial class AppController : ObservableObject
             else if (Settings.SetSystemProxy) await Task.Run(() => _proxy.Enable(Settings.HttpPort)); // slow on macOS
             _connectedAt = DateTime.UtcNow;
             _nextCount = DateTime.MaxValue; // until the server has answered
-            (_quiet, _patience) = (0, Patience);
+            (_quiet, _patience, _heard) = (0, Patience, 0);
             DurationText = "00:00:00";
             State = ConnectionState.Connected;
             _tick.Start();
@@ -534,16 +534,24 @@ public sealed partial class AppController : ObservableObject
     }
 
     /// <summary>A server can stop answering long after connecting. In the full tunnel that leaves the whole device without internet, so the app has to say why.</summary>
-    void WatchServer(bool answered)
+    internal void WatchServer(bool answered)
     {
-        if (_asking || _core is not { } core || Selected is not { } item) return;
+        if (_core is not { } core || Selected is not { } item) return;
+        if (answered)
+        {
+            // The site of our own question may be out of reach while others open, so whatever comes from the server ends the trouble. Twice, as the last bytes of a dying one come late.
+            _heard = DateTime.UtcNow - _heardAt < TimeSpan.FromSeconds(15) ? _heard + 1 : 1;
+            _heardAt = DateTime.UtcNow;
+            if (IsTrouble && _heard >= 2) { (_quiet, _patience) = (0, Patience); ShowAnswer(item, true); return; }
+        }
+        if (_asking) return;
         if (answered && !IsTrouble)
         {
             _quiet = 0;
             if (DateTime.UtcNow - _askedAt > TimeSpan.FromSeconds(5)) _patience = Patience; // not just the answer to our own question
             return;
         }
-        if (++_quiet < (IsTrouble ? Math.Min(10, Patience) : _patience)) return;
+        if (++_quiet < (IsTrouble ? Math.Min(5, Patience) : _patience)) return;
         _quiet = 0;
         _patience = Math.Min(_patience * 2, Math.Max(Patience, 600));
         _ = CheckConnectionAsync(core, item, true);
@@ -555,6 +563,7 @@ public sealed partial class AppController : ObservableObject
     {
         if (!again) StatusText = Strings.Get("checking");
         _asking = true;
+        var asked = DateTime.UtcNow;
         int? ms;
         try
         {
@@ -564,11 +573,18 @@ public sealed partial class AppController : ObservableObject
         finally { _asking = false; }
         _askedAt = DateTime.UtcNow;
         if (_core != core) return;
+        if (ms is null && again && _heard >= 2 && _heardAt > asked) return; // others were answered meanwhile
+        if (ms is null) _heard = 0;
         item.Latency = ms;
-        item.Failed = IsTrouble = ms is null;
-        StatusText = Strings.Get(ms is null ? "noResponse" : "connected");
-        Shield = ShieldFor(ms is not null && _tunnel is not null, Settings.DirectCountry);
-        if (ms is null) _nextCount = DateTime.MaxValue;
+        ShowAnswer(item, ms is not null);
+    }
+
+    void ShowAnswer(ServerItem item, bool answers)
+    {
+        item.Failed = IsTrouble = !answers;
+        StatusText = Strings.Get(answers ? "connected" : "noResponse");
+        Shield = ShieldFor(answers && _tunnel is not null, Settings.DirectCountry);
+        if (!answers) _nextCount = DateTime.MaxValue;
         else if (_nextCount == DateTime.MaxValue) _nextCount = default;
     }
 

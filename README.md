@@ -91,7 +91,6 @@ dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens ev
 | `src/V2Go.App/Languages` | The texts. A new language needs a file here, a line in `Strings.Languages` and a column in `src/V2Go.Core/countries.txt` |
 | `website` | The landing page, with no build step. Download links and the GitHub address are at the top of `main.js`. A push to `main` publishes it on GitHub Pages, with the support address from the `SUPPORT` secret |
 | `database` | Short codes and the number of users, on Supabase ([guide](database/README.md)) |
-| `server` | The same for versions up to 1.0.2, on Vercel ([guide](server/README.md)) |
 
 ## Licence
 

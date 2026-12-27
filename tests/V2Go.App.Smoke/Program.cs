@@ -321,6 +321,9 @@ async Task TourAsync()
     var wellAtFirst = !c.IsTrouble && c.StatusText == Strings.Get("connected");
     c.Settings.TestUrl = "http://127.0.0.1:9/"; await Settle(9000);
     Check("a server that stops answering is noticed", wellAtFirst && c.IsTrouble && c.IsConnected && c.StatusText == Strings.Get("noResponse") && c.Shield == "", c.StatusText);
+    c.WatchServer(true); var once = c.IsTrouble; c.WatchServer(true);
+    Check("other sites that open end the trouble, even if the one of the test does not", once && !c.IsTrouble && c.StatusText == Strings.Get("connected") && !c.Selected!.Failed, c.StatusText);
+    await Settle(9000); Check("and it comes back when they stop", c.IsTrouble && c.StatusText == Strings.Get("noResponse"), c.StatusText);
     c.Settings.TestUrl = url; await Settle(6000);
     Check("and so is its return", !c.IsTrouble && c.IsConnected && c.StatusText == Strings.Get("connected") && starts == 2, $"{c.StatusText} {starts}");
     AppController.Patience = 30;
@@ -401,15 +404,22 @@ async Task TourAsync()
             foreach (var l in Strings.Languages.Select(x => x.Code))
             {
                 Strings.Use(l); W().View.Root.FlowDirection = Strings.Direction; W().View.ShowDrawer(new ShareGuide()); await Settle(500);
-                if (Find<TextBlock>("First").Text != Strings.Get("shareFirst") || Box("Here").Bottom > Box("First").Y || Box("First").Bottom > Box("There").Y || Box("There").Bottom > Box("Step2").Y || Find<TextBlock>("There").Text != Strings.Get("shareThere") || Find<Border>("Where").BorderThickness != default || Box("Share").X < 16 || Box("Share").Right > W().Width - 16) bad.Add(l);
+                if (Find<RadioButton>("ByWifi").IsChecked != OperatingSystem.IsMacOS() || Find<TextBlock>("First").Text != Strings.Get(OperatingSystem.IsMacOS() ? "shareFirstWifi" : "shareFirstHotspot") || Box("Ways").Bottom > Box("Here").Y || Box("Here").Bottom > Box("First").Y || Box("First").Bottom > Box("There").Y || Box("There").Bottom > Box("Step2").Y || Find<TextBlock>("There").Text != Strings.Get("shareThere") || Find<Border>("Where").BorderThickness != default || Box("Share").X < 16 || Box("Share").Right > W().Width - 16) bad.Add(l);
                 if (Find<UniformGrid>("Systems").GetVisualDescendants().OfType<TextBlock>().Any(x => x.TextLayout.WidthIncludingTrailingWhitespace > x.Bounds.Width + 1 || x.TextLayout.TextLines.Count > 1)) bad.Add(l + " names");
-                if (l == "fa") Shot("share-guide-fa");
+                if (Find<UniformGrid>("Ways").GetVisualDescendants().OfType<TextBlock>().Any(x => x.TextLayout.WidthIncludingTrailingWhitespace > x.Bounds.Width + 1 || x.TextLayout.TextLines.Count > 1)) bad.Add(l + " ways");
+                if (l is "fa" or "en") Shot("share-guide-" + l);
+                foreach (var way in (string[])["Hotspot", "Wifi", "Hotspot"])
+                {
+                    var by = Find<RadioButton>("By" + way); by.IsChecked = true; Press(by); await Settle(80);
+                    if ((string[])[Find<TextBlock>("WayHint").Text!, Find<TextBlock>("First").Text!, Find<TextBlock>("FirstHint").Text!, Find<TextBlock>("Step1").Text!, Find<TextBlock>("Your").Text!] is var now2 && !now2.SequenceEqual(new[] { $"shareWay{way}Hint", "shareFirst" + way, $"shareFirst{way}Hint", "shareStep" + way, "shareYour" + way }.Select(k => Strings.Get(k))) || now2.Any(x => x.StartsWith("share")) || !Find<RadioButton>("Iphone").IsChecked!.Value) bad.Add(l + " " + way);
+                }
+                if (l is "fa" or "en") Shot("share-guide-hotspot-" + l);
                 var tv = Find<UniformGrid>("Systems").Children.OfType<RadioButton>().Last(); tv.IsChecked = true; Press(tv); await Settle(120);
                 if (Find<TextBlock>("Step3").Text != Strings.Get("shareTv3") || !Find<TextBlock>("TvNote").IsVisible) bad.Add(l + " tv");
                 if (l == "fa") Shot("share-guide-tv");
                 W().View.CloseDrawer(); await Settle(450);
             }
-            Strings.Use(now); W().View.Root.FlowDirection = Strings.Direction; await Settle(200); Check("the guide starts with the hotspot on this device, then goes on to the other one, in every language", bad.Count == 0, string.Join(",", bad));
+            Strings.Use(now); W().View.Root.FlowDirection = Strings.Direction; await Settle(200); Check("the guide has two ways, and each starts on this device and goes on to the other one, in every language", bad.Count == 0, string.Join(",", bad));
         }
         W().View.ShowDrawer(new ShareGuide()); await Settle(700);
         var grip = Box("Grip").Center; W().MouseDown(grip, Avalonia.Input.MouseButton.Left); W().MouseMove(grip + new Point(0, 40)); await Settle(60);
