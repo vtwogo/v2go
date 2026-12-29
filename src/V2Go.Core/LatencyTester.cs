@@ -16,7 +16,7 @@ public sealed class LatencyTester(string coreDirectory, Action<Process>? onStart
     {
         var all = servers.Where(s => s.IsSupported).ToList();
         // Names are looked up through the server itself, so every WireGuard needs a core of its own.
-        await Parallel.ForEachAsync(all.Where(s => s.Protocol == ProxyProtocol.WireGuard), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, async (s, stop) => await TestChunkAsync([s], url, report, bypass, stop));
+        await Parallel.ForEachAsync(all.Where(s => s.Protocol == ProxyProtocol.WireGuard), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, async (s, stop) => await TestChunkAsync([await Tunnel.LocateAsync(s, stop)], url, (_, ms) => report(s, ms), bypass, stop));
         foreach (var group in all.Where(s => s.Protocol != ProxyProtocol.WireGuard).GroupBy(s => (ConfigBuilder.EngineFor(s), s.Protocol == ProxyProtocol.Dnstt)))
             foreach (var chunk in group.Chunk(group.Key.Item2 ? 5 : 40)) // DNS servers take only so many questions at once
                 await TestChunkAsync(chunk, url, report, bypass, ct);

@@ -458,7 +458,7 @@ public sealed partial class AppController : ObservableObject
 
             if (Platform.TunnelOnly || Settings.FullTunnel) _bypass = await FindBypassAsync(Selected.Server);
             // Not on the window's thread, which is busy with the animation.
-            var (server, bypass) = (Selected.Server, _bypass);
+            var (server, bypass) = (await Tunnel.LocateAsync(Selected.Server), _bypass);
             var (core, apiPort, engine) = await Task.Run(async () =>
             {
                 var free = CoreProcess.FreePorts(3);

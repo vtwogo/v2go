@@ -89,6 +89,10 @@ public static class Tunnel
         catch (Exception e) when (e is SocketException or TimeoutException) { return null; }
     }
 
+    /// <summary>A WireGuard server by its address. Its core looks up names through the server itself, and so could never find it. Others, and names that can't be found, stay as they are.</summary>
+    public static async Task<Server> LocateAsync(Server s, CancellationToken ct = default) =>
+        s.Protocol == ProxyProtocol.WireGuard && await ResolveAsync(s.Address, ct) is { } ip ? s with { Address = ip.ToString() } : s;
+
     /// <summary>Makes a socket of this app use the given network card.</summary>
     internal static void Bind(Socket socket, string card)
     {

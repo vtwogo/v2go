@@ -161,8 +161,9 @@ public sealed class TunnelLinkTests
         await using (await CoreProcess.StartAsync(Dir, ConfigBuilder.Build(s, settings, ports[5]), ports[4]))
             Assert.Equal(50_000, await SizeAsync(ports[4], "http://93.184.216.34/"));
         int? ms = null;
-        await new LatencyTester(Dir).TestAsync([s, s with { Id = "x", PublicKey = Peer }], "http://93.184.216.34/", (who, n) => { if (who.Id == s.Id) ms = n; else Assert.Null(n); });
+        await new LatencyTester(Dir).TestAsync([s with { Address = "localhost" }, s with { Id = "x", PublicKey = Peer }], "http://93.184.216.34/", (who, n) => { if (who.Id == s.Id) ms = n; else Assert.Null(n); });
         Assert.NotNull(ms);
+        Assert.Equal("127.0.0.1", (await Tunnel.LocateAsync(s with { Address = "localhost" })).Address);
     }
 
     /// <summary>The key pair and the program of the other end, which tools/build-dnstt.sh puts beside the cores with "server".</summary>
