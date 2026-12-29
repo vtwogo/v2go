@@ -157,7 +157,7 @@ public sealed partial class ServersPage : UserControl
             else ShowNewest();
             return;
         }
-        if (string.IsNullOrWhiteSpace(text) || !await _controller.ImportAsync(text)) await Window.AskAsync(Strings.Get("paste"), Strings.Get(ShareLink.IsNpv(text) ? "npvLocked" : "nothingFound"), null);
+        if (string.IsNullOrWhiteSpace(text) || !await _controller.ImportAsync(text)) await Window.AskAsync(Strings.Get("paste"), Strings.Get(ShareLink.IsNpv(text) ? "npvLocked" : ShareLink.IsLockedSlipNet(text) ? "whyLocked" : "nothingFound"), null);
         else ShowNewest();
     }
 

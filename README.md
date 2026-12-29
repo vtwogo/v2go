@@ -44,11 +44,11 @@ The TV file is 32-bit, because most TVs only run 32-bit apps. It also works on o
 
 | | |
 | --- | --- |
-| Protocols | VLESS, VMess, Trojan (and `trojan-go` links), Shadowsocks (AEAD, 2022 and the older AES-CFB, AES-CTR, ChaCha20 and RC4-MD5 ciphers), Hysteria2 (with salamander obfs) |
+| Protocols | VLESS, VMess, Trojan (and `trojan-go` links), Shadowsocks (AEAD, 2022 and the older AES-CFB, AES-CTR, ChaCha20 and RC4-MD5 ciphers), Hysteria2 (with salamander obfs), WireGuard and WARP (`wireguard://` links and `.conf` text, with the noise of AmneziaWG), DNS tunnels with dnstt (`dnst://`, `dnstt://` and `slipnet://` links, over UDP, DoT or DoH, with SOCKS, SSH or Shadowsocks behind) |
 | Transports | TCP, WebSocket, HTTPUpgrade, gRPC, XHTTP, HTTP/2, mKCP, QUIC |
 | Security | TLS, uTLS, REALITY, XTLS Vision, VLESS encryption |
 
-**Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, and the extra encryption layer of trojan-go. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; V2Go recognises them and asks for the original link.
+**Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, the extra encryption layer of trojan-go, AmneziaWG with changed packet headers, and DNS tunnels other than dnstt. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; V2Go recognises them and asks for the original link.
 
 If a link has `allowInsecure`, the core cannot use uTLS with it, so ordinary TLS is used.
 
@@ -77,6 +77,8 @@ You need the .NET 10 SDK. The scripts run on macOS, Linux and Windows (Git Bash)
 ./build-android.sh    # [phone|tv], needs Java 21, the Android SDK and the .NET android workload → dist/V2Go-android-arm64.apk or -tv.apk
 ./run-ios.sh          # shows the look in the iPhone simulator (Xcode 26 and the .NET ios workload); no VPN there yet
 ./build-mac.sh        # on macOS, [arm64|x64] → dist/V2Go.app
+tools/build-dnstt.sh darwin arm64 CORE_DIR/dnstt && tools/build-dnstt.sh darwin arm64 CORE_DIR/dnstt-server server # the DNS tunnel, and its other end for the tests
+(cd dnstt && go test .)
 CORE_DIR=/folder/with/v2ray/xray/and/dat/files dotnet test tests/V2Go.Core.Tests
 dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens every page, connects, checks the proxy, writes pictures
 ```

@@ -82,7 +82,7 @@
     <PackageReference Include="Avalonia.Android" Version="12.2.2" />
     <AndroidResource Include="Platform/Android/res/**" />
     <!-- Put there by build-android.sh -->
-    <AndroidNativeLibrary Include="$(CoreFiles)/libv2ray.so;$(CoreFiles)/libxray.so" Abi="$(CoreAbi)" />
+    <AndroidNativeLibrary Include="$(CoreFiles)/libv2ray.so;$(CoreFiles)/libxray.so;$(CoreFiles)/libdnstt.so" Abi="$(CoreAbi)" />
     <AndroidAsset Include="$(ListFiles)/geoip.dat;$(ListFiles)/geosite.dat" LogicalName="%(Filename)%(Extension)" />
     <AndroidAsset Include="Platform/Android/roots.pem" LogicalName="roots.pem" />
     <Compile Remove="Program.cs" />

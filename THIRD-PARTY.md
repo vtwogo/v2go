@@ -4,6 +4,9 @@
 | --- | --- | --- |
 | v2ray-core (`core/v2ray`) | MIT | https://github.com/v2fly/v2ray-core |
 | Xray-core (`core/xray`) | MPL-2.0 | https://github.com/XTLS/Xray-core |
+| dnstt (`core/dnstt`, changed, source in `dnstt/`) | CC0 1.0 | https://www.bamsoftware.com/software/dnstt/, https://github.com/Mygod/dnstt |
+| In dnstt: kcp-go, smux | MIT | https://github.com/xtaci |
+| In dnstt: uTLS, flynn/noise, golang.org/x | BSD 3-Clause | https://github.com/refraction-networking/utls, https://github.com/flynn/noise, https://go.dev |
 | geoip.dat | CC BY-SA 4.0 | https://github.com/v2fly/geoip |
 | geosite.dat | MIT | https://github.com/v2fly/domain-list-community |
 | Avalonia | MIT | https://github.com/AvaloniaUI/Avalonia |

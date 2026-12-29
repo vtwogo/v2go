@@ -6,14 +6,25 @@
         <Grid ColumnDefinitions="*,8,*">
             <StackPanel><TextBlock Classes="label" Text="{s:T protocol}" /><ComboBox Name="Protocol" SelectionChanged="Refresh" /></StackPanel>
             <StackPanel Grid.Column="2" Name="TransportPanel"><TextBlock Classes="label" Text="{s:T transport}" /><ComboBox Name="Transport" SelectionChanged="Refresh" /></StackPanel>
+            <StackPanel Grid.Column="2" Name="BehindPanel"><TextBlock Classes="label" Text="{s:T tunnelEnd}" /><ComboBox Name="Behind" SelectionChanged="Refresh" /></StackPanel>
             <StackPanel Grid.Column="2" Name="MethodPanel"><TextBlock Classes="label" Text="{s:T method}" /><ComboBox Name="Method" /></StackPanel>
         </Grid>
         <Grid ColumnDefinitions="*,8,90">
-            <StackPanel><TextBlock Classes="label" Text="{s:T address}" /><TextBox Name="Address" Classes="ltr" /></StackPanel>
-            <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="{s:T port}" /><TextBox Name="Port" Classes="ltr" /></StackPanel>
+            <StackPanel Name="AddressPanel"><TextBlock Name="AddressLabel" Classes="label" Text="{s:T address}" /><TextBox Name="Address" Classes="ltr" /></StackPanel>
+            <StackPanel Name="PortPanel" Grid.Column="2"><TextBlock Classes="label" Text="{s:T port}" /><TextBox Name="Port" Classes="ltr" /></StackPanel>
         </Grid>
-        <TextBlock Classes="label" Text="{s:T secret}" />
-        <TextBox Name="Secret" Classes="ltr" />
+        <!-- WireGuard, WARP and DNS tunnels -->
+        <StackPanel Name="ServerKeyPanel"><TextBlock Classes="label" Text="{s:T publicKey}" /><TextBox Name="ServerKey" Classes="ltr" /></StackPanel>
+        <StackPanel Name="UserPanel"><TextBlock Classes="label" Text="{s:T user}" /><TextBox Name="User" Classes="ltr" /></StackPanel>
+        <StackPanel Name="SecretPanel"><TextBlock Name="SecretLabel" Classes="label" Text="{s:T secret}" /><TextBox Name="Secret" Classes="ltr" /></StackPanel>
+        <StackPanel Name="WireGuardPanel">
+            <TextBlock Classes="label" Text="{s:T localAddress}" /><TextBox Name="LocalAddress" Classes="ltr" />
+            <Grid ColumnDefinitions="*,8,90">
+                <StackPanel><TextBlock Classes="label" Text="{s:T reserved}" /><TextBox Name="Reserved" Classes="ltr" PlaceholderText="0,0,0" /></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="MTU" /><TextBox Name="Mtu" Classes="ltr" /></StackPanel>
+            </Grid>
+        </StackPanel>
+        <StackPanel Name="ResolversPanel"><TextBlock Classes="label" Text="{s:T resolvers}" /><TextBox Name="Resolvers" Classes="ltr" PlaceholderText="1.1.1.1, 8.8.8.8, 9.9.9.9" /></StackPanel>
         <Grid Name="HostPanel" ColumnDefinitions="*,8,*">
             <StackPanel><TextBlock Classes="label" Text="{s:T host}" /><TextBox Name="Host" Classes="ltr" /></StackPanel>
             <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="{s:T path}" /><TextBox Name="PathBox" Classes="ltr" /></StackPanel>

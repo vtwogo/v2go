@@ -27,10 +27,11 @@ static class JsonConfig
         if (node is JsonArray list) { foreach (var item in list) Collect(item, name, found); return; }
         if (node is not JsonObject o) return;
         if (First(o, "remarks", "ps", "name") is { Length: > 0 } own) name = own;
-        if ((o["outbounds"] ?? o["servers"]) is JsonArray inner)
+        if ((o["outbounds"] ?? o["servers"] ?? o["endpoints"]) is JsonArray inner)
         {
             var before = found.Count;
             Collect(inner, "", found);
+            if (o["endpoints"] is JsonArray ends && ends != inner) Collect(ends, "", found); // where newer versions of sing-box have WireGuard
             // The name of the config is that of its server; with several servers each keeps its own as well.
             if (name != "")
                 for (var i = before; i < found.Count; i++) found[i] = found[i] with { Name = found.Count - before == 1 ? name : $"{name} · {found[i].Name}" };
@@ -38,7 +39,7 @@ static class JsonConfig
         }
         try
         {
-            var server = S(o, "protocol") != "" ? V2ray(o) : S(o, "type") != "" && S(o, "server") != "" ? SingBox(o)
+            var server = S(o, "protocol") == "wireguard" ? WireGuard(o) : S(o, "protocol") != "" ? V2ray(o) : S(o, "type") == "wireguard" ? SingBoxWireGuard(o) : S(o, "tunnelDomain") != "" ? DnsTunnel(o) : S(o, "type") != "" && S(o, "server") != "" ? SingBox(o)
                 : S(o, "add") != "" ? ShareLink.ParseVmess(o) : S(o, "server") != "" && S(o, "method") != "" ? Shadowsocks(o, "server_port") : null;
             if (server is null) return;
             if (name == "") name = S(o, "tag") is { Length: > 0 } tag && tag != "proxy" ? tag : server.Name;
@@ -129,6 +130,35 @@ static class JsonConfig
             Tls = on && !reality, RealityShortId = S(real, "short_id"), Flow = S(o, "flow"),
         }, reality, S(real, "public_key"));
     }
+
+    static Server WireGuard(JsonObject o)
+    {
+        var settings = Sub(o, "settings");
+        var peer = Item(settings["peers"]) ?? throw new FormatException();
+        var end = S(peer, "endpoint");
+        var colon = end.LastIndexOf(':');
+        return ShareLink.WireGuard(new()
+        {
+            Address = end[..colon].Trim('[', ']'), Port = int.Parse(end[(colon + 1)..], CultureInfo.InvariantCulture), Secret = S(settings, "secretKey"), PublicKey = S(peer, "publicKey"), PreSharedKey = S(peer, "preSharedKey"),
+            LocalAddress = Joined(settings["address"]), Reserved = Joined(settings["reserved"]), Mtu = Number(settings, "mtu"), Noise = Sub(o, "streamSettings")["finalmask"] is JsonObject mask ? mask.ToJsonString() : "",
+        });
+    }
+
+    static Server SingBoxWireGuard(JsonObject o)
+    {
+        var peer = Item(o["peers"]) ?? o; // older versions have no peers
+        return ShareLink.WireGuard(new()
+        {
+            Address = First(peer, "server", "address"), Port = int.Parse(First(peer, "server_port", "port"), CultureInfo.InvariantCulture), Secret = S(o, "private_key"), PublicKey = First(peer, "public_key", "peer_public_key"), PreSharedKey = S(peer, "pre_shared_key"),
+            LocalAddress = Joined(peer == o ? o["local_address"] : o["address"]), Reserved = Joined(peer["reserved"]), Mtu = Number(o, "mtu"),
+        });
+    }
+
+    /// <summary>The form of the app dnstt.xyz.</summary>
+    static Server DnsTunnel(JsonObject o) => ShareLink.DnsTunnel(new() { Address = S(o, "tunnelDomain"), PublicKey = S(o, "publicKey"), User = S(o, "sshUsername"), Secret = S(o, "sshPassword"), PrivateKey = S(o, "sshPrivateKey") },
+        S(o, "transportType") is { Length: > 0 } type ? type : "dnstt", S(o, "tunnelType"), false);
+
+    static int Number(JsonObject o, string key) => int.TryParse(S(o, key), out var n) ? n : 0;
 
     static Server Shadowsocks(JsonObject o, string port) =>
         ShareLink.Shadowsocks(new() { Address = First(o, "address", "server"), Port = Port(o, port), Secret = S(o, "password") }, S(o, "method"), S(o, "plugin"));

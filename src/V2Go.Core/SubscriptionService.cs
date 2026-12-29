@@ -104,7 +104,7 @@ public static class SubscriptionService
         var old = data.Servers.Where(s => s.SubscriptionId == sub.Id).ToList();
         var selected = old.Find(s => s.Id == data.SelectedServerId);
         var ids = old.Where(s => s.SourceLink is not null).DistinctBy(s => s.SourceLink).ToDictionary(s => s.SourceLink!, s => s.Id);
-        var merged = fresh.Select(s => ids.Remove(s.SourceLink!, out var id) ? s with { Id = id } : s).ToList();
+        var merged = fresh.Select(s => s.SourceLink is { } link && ids.Remove(link, out var id) ? s with { Id = id } : s).ToList();
         var place = Math.Max(0, data.Servers.FindIndex(s => s.SubscriptionId == sub.Id)); // a new one goes first, an update stays where it was
         data.Servers.RemoveAll(s => s.SubscriptionId == sub.Id);
         data.Servers.InsertRange(place, merged);

@@ -47,7 +47,7 @@ static class Platform
     {
         var folder = Path.Combine(DataDirectory, "core");
         Directory.CreateDirectory(folder);
-        foreach (var name in (string[])["v2ray", "xray"])
+        foreach (var name in (string[])["v2ray", "xray", "dnstt"])
         {
             var link = Path.Combine(folder, name);
             File.Delete(link); // the library folder changes with every update

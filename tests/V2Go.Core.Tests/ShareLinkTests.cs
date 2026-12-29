@@ -222,6 +222,8 @@ static class Samples
     public static readonly Server[] All =
     [
         V,
+        new() { Name = "WG", Protocol = ProxyProtocol.WireGuard, Network = "wireguard", Address = "127.0.0.1", Port = 2408, Secret = "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=", PublicKey = ShareLink.WarpKey, LocalAddress = "172.16.0.2/32, 2606:4700::2/128", Reserved = "1,2,3", Mtu = 1280 },
+        new() { Name = "DNS", Protocol = ProxyProtocol.Dnstt, Network = "dnstt", Address = "t.example.com", Port = 53, PublicKey = "0000111122223333444455556666777788889999aaaabbbbccccddddeeeeffff", Mode = "ssh", User = "me", Secret = "pw", Resolvers = "8.8.8.8" },
         V with { Network = "ws", Path = "/a?ed=2048", Host = "h.com", Tls = true, Sni = "s.com", Fingerprint = "chrome", Alpn = "h2,http/1.1", AllowInsecure = true },
         V with { Network = "httpupgrade", Path = "/up", Host = "h.com", Tls = true, Sni = "s.com" },
         V with { Network = "grpc", Path = "svc", Host = "auth.com", Tls = true, Sni = "s.com", Fingerprint = "firefox" },

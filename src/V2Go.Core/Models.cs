@@ -2,10 +2,10 @@ using System.Text.Json.Serialization;
 
 namespace V2Go.Core;
 
-public enum ProxyProtocol { Vmess, Vless, Trojan, Shadowsocks, Hysteria2 }
+public enum ProxyProtocol { Vmess, Vless, Trojan, Shadowsocks, Hysteria2, WireGuard, Dnstt }
 
 /// <summary>Features that appear in share links but that neither bundled core can run. The first three were unsupported in 1.0 and remain so old data files load.</summary>
-public enum UnsupportedFeature { None, Reality, XtlsFlow, Transport, VlessEncryption, ShadowsocksPlugin, ShadowsocksMethod, HysteriaObfs }
+public enum UnsupportedFeature { None, Reality, XtlsFlow, Transport, VlessEncryption, ShadowsocksPlugin, ShadowsocksMethod, HysteriaObfs, WireGuardObfs, DnsTunnel, Locked }
 
 public sealed record Server
 {
@@ -16,7 +16,7 @@ public sealed record Server
     public ProxyProtocol Protocol { get; init; }
     public string Address { get; init; } = "";
     public int Port { get; init; } = 443;
-    /// <summary>UUID for VMess/VLESS, password for everything else.</summary>
+    /// <summary>UUID for VMess/VLESS, the own private key for WireGuard, password for everything else.</summary>
     public string Secret { get; init; } = "";
     public string Method { get; init; } = "";
     public string Network { get; init; } = "tcp";
@@ -39,7 +39,7 @@ public sealed record Server
     public string Flow { get; init; } = "";
     /// <summary>VLESS encryption string, empty for none.</summary>
     public string Encryption { get; init; } = "";
-    /// <summary>XHTTP mode, or "multi" for gRPC.</summary>
+    /// <summary>XHTTP mode, or "multi" for gRPC. For a DNS tunnel what is behind it: socks, ssh or shadowsocks.</summary>
     public string Mode { get; init; } = "";
     /// <summary>Extra XHTTP settings as JSON.</summary>
     public string Extra { get; init; } = "";
@@ -47,11 +47,28 @@ public sealed record Server
     public string ObfsPassword { get; init; } = "";
     /// <summary>SHA-256 of the only certificate to accept from a Hysteria2 server, as 64 hex digits, or empty.</summary>
     public string PinSha256 { get; init; } = "";
+    /// <summary>Of the server: base64 for WireGuard, hex for a DNS tunnel.</summary>
+    public string PublicKey { get; init; } = "";
+    public string PreSharedKey { get; init; } = "";
+    /// <summary>The own addresses inside a WireGuard network.</summary>
+    public string LocalAddress { get; init; } = "";
+    /// <summary>Three bytes such as "1,2,3" that WARP wants in every packet, or empty.</summary>
+    public string Reserved { get; init; } = "";
+    public int Mtu { get; init; }
+    /// <summary>What is sent before a WireGuard handshake to hide it, as Xray's "finalmask" JSON, or empty.</summary>
+    public string Noise { get; init; } = "";
+    /// <summary>The DNS servers that carry a DNS tunnel, or empty for the usual ones. Its domain is the <see cref="Address"/>.</summary>
+    public string Resolvers { get; init; } = "";
+    public string User { get; init; } = "";
+    /// <summary>For SSH behind a DNS tunnel, instead of a password.</summary>
+    public string PrivateKey { get; init; } = "";
+    public string Passphrase { get; init; } = "";
     public UnsupportedFeature Unsupported { get; init; }
     /// <summary>The link this server was imported from; cleared once the server is edited.</summary>
     public string? SourceLink { get; init; }
 
     [JsonIgnore] public bool Reality => RealityKey != "";
+    [JsonIgnore] public bool IsWarp => Protocol == ProxyProtocol.WireGuard && PublicKey == ShareLink.WarpKey;
     [JsonIgnore] public bool IsSupported => Unsupported == UnsupportedFeature.None;
 }
 

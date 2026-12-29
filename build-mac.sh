@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "dist/V2Go.app" for macOS. Runs on macOS; needs the .NET 10 SDK.
+# Builds "dist/V2Go.app" for macOS. Runs on macOS; needs the .NET 10 SDK and Go 1.24.
 # Usage: ./build-mac.sh [arm64|x64]
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -38,7 +38,8 @@ clang -O2 -Wall -Werror -arch "${ARCH/x64/x86_64}" -mmacosx-version-min=14.0 -o 
 clang -O2 -Wall -Werror -arch "${ARCH/x64/x86_64}" -mmacosx-version-min=14.0 -framework SystemConfiguration -framework CoreFoundation -o "$APP/Contents/MacOS/tunnel-helper" src/V2Go.App/Platform/Mac/tunnel-helper.c
 unzip -qo "$V2RAY" v2ray geoip.dat geosite.dat -d "$APP/Contents/Resources/core"
 unzip -qo "$XRAY" xray -d "$APP/Contents/Resources/core"
-chmod +x "$APP/Contents/Resources/core/"{v2ray,xray}
+tools/build-dnstt.sh darwin "${ARCH/x64/amd64}" "$PWD/$APP/Contents/Resources/core/dnstt"
+chmod +x "$APP/Contents/Resources/core/"{v2ray,xray,dnstt}
 cp THIRD-PARTY.md "$APP/Contents/Resources/"
 cp src/V2Go.App/Assets/Fonts/OFL-*.txt "$APP/Contents/Resources/licenses/"
 cp src/V2Go.App/Platform/Mac/app.icns "$APP/Contents/Resources/"
@@ -60,7 +61,7 @@ cat > "$APP/Contents/Info.plist" <<'P'
 </dict></plist>
 P
 # A local signature: enough for this Mac. Other Macs also want a Developer ID and notarization.
-codesign --force --sign - "$APP/Contents/Resources/core/v2ray" "$APP/Contents/Resources/core/xray" "$APP/Contents/MacOS/"{proxy,tunnel}-helper
+codesign --force --sign - "$APP/Contents/Resources/core/v2ray" "$APP/Contents/Resources/core/xray" "$APP/Contents/Resources/core/dnstt" "$APP/Contents/MacOS/"{proxy,tunnel}-helper
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 du -sh "$APP"

@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace V2Go.Core;
 
-/// <summary>Reads and writes vmess, vless, trojan, ss and hysteria2 share links.</summary>
+/// <summary>Reads and writes share links.</summary>
 public static partial class ShareLink
 {
     public static readonly string[] SsMethods =
@@ -29,7 +29,9 @@ public static partial class ShareLink
     {
         text = ShareCode.Expand(Invisible().Replace(text, ""));
         // JSON first: it may hold links in its remarks.
-        return JsonConfig.Parse(text) is { Count: > 0 } servers ? servers : Links().Matches(text).Select(m => TryParse(m.Value.TrimEnd(' ', '\t', '"', '\'', '`', '<', '>'), out var s) ? s : null).OfType<Server>().ToList();
+        if (JsonConfig.Parse(text) is { Count: > 0 } servers) return servers;
+        if (ParseWireGuardFiles(text) is { Count: > 0 } files) return files;
+        return Links().Matches(text).Select(m => TryParse(m.Value.TrimEnd(' ', '\t', '"', '\'', '`', '<', '>'), out var s) ? s : null).OfType<Server>().ToList();
     }
 
     /// <summary>A config of NapsternetV / NPV Tunnel. Those are encrypted so that only that app opens them; there is nothing to read.</summary>
@@ -38,7 +40,7 @@ public static partial class ShareLink
     private static partial Regex NpvLink();
 
     // A link reaches to the end of its line, because names have spaces, or to the next link.
-    [GeneratedRegex(@"(?<![a-z0-9])(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2)://.+?(?=$|\s+(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2)://)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    [GeneratedRegex(@"(?<![a-z0-9])(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2|wireguard|wg|dnst|dnstt|slipnet)://.+?(?=$|\s+(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2|wireguard|wg|dnst|dnstt|slipnet)://)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex Links();
 
     // Marks for the writing direction and such, which come along when text is copied from messengers. Those that emoji need stay.
@@ -62,6 +64,10 @@ public static partial class ShareLink
                 "trojan-go" => ParseTrojanGo(body),
                 "ss" => ParseShadowsocks(body),
                 "hysteria2" or "hy2" => ParseHysteria2(body),
+                "wireguard" or "wg" => ParseWireGuard(body),
+                "dnst" => ParseDnst(body),
+                "dnstt" => ParseDnstt(body),
+                "slipnet" => ParseSlipNet(body),
                 _ => null,
             };
             if (parsed is null || Checked(parsed) is not { } good) return false;
@@ -280,6 +286,8 @@ public static partial class ShareLink
         var name = "#" + Uri.EscapeDataString(s.Name);
         switch (s.Protocol)
         {
+            case ProxyProtocol.WireGuard: return WireGuardLink(s, host, name);
+            case ProxyProtocol.Dnstt: return DnstLink(s, name);
             case ProxyProtocol.Vmess:
                 var json = new JsonObject
                 {

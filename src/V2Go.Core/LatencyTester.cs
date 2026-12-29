@@ -8,11 +8,17 @@ public sealed class LatencyTester(string coreDirectory, Action<Process>? onStart
 {
     static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
 
+    /// <summary>A DNS tunnel needs many questions and answers before the first byte arrives.</summary>
+    public static TimeSpan TimeoutFor(Server s) => s.Protocol == ProxyProtocol.Dnstt ? TimeSpan.FromSeconds(25) : Timeout;
+
     /// <param name="report">Called once per server with its delay in milliseconds, or null if it failed.</param>
     public async Task TestAsync(IEnumerable<Server> servers, string url, Action<Server, int?> report, TunnelBypass? bypass = null, CancellationToken ct = default)
     {
-        foreach (var group in servers.Where(s => s.IsSupported).GroupBy(ConfigBuilder.EngineFor))
-            foreach (var chunk in group.Chunk(40))
+        var all = servers.Where(s => s.IsSupported).ToList();
+        // Names are looked up through the server itself, so every WireGuard needs a core of its own.
+        await Parallel.ForEachAsync(all.Where(s => s.Protocol == ProxyProtocol.WireGuard), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, async (s, stop) => await TestChunkAsync([s], url, report, bypass, stop));
+        foreach (var group in all.Where(s => s.Protocol != ProxyProtocol.WireGuard).GroupBy(s => (ConfigBuilder.EngineFor(s), s.Protocol == ProxyProtocol.Dnstt)))
+            foreach (var chunk in group.Chunk(group.Key.Item2 ? 5 : 40)) // DNS servers take only so many questions at once
                 await TestChunkAsync(chunk, url, report, bypass, ct);
     }
 
@@ -34,13 +40,13 @@ public sealed class LatencyTester(string coreDirectory, Action<Process>? onStart
         catch (CoreException) { report(servers[0], null); return; }
 
         await using (core)
-            await Task.WhenAll(servers.Zip(ports, async (server, port) => report(server, await MeasureAsync(port, url, ct))));
+            await Task.WhenAll(servers.Zip(ports, async (server, port) => report(server, await MeasureAsync(port, url, TimeoutFor(server), ct))));
     }
 
     /// <summary>Milliseconds for one request through a local HTTP proxy port, or null if it failed.</summary>
-    public static async Task<int?> MeasureAsync(int port, string url, CancellationToken ct = default)
+    public static async Task<int?> MeasureAsync(int port, string url, TimeSpan? timeout = null, CancellationToken ct = default)
     {
-        using var http = new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy("127.0.0.1", port), AllowAutoRedirect = false }) { Timeout = Timeout };
+        using var http = new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy("127.0.0.1", port), AllowAutoRedirect = false }) { Timeout = timeout ?? Timeout };
         try
         {
             var clock = Stopwatch.StartNew();

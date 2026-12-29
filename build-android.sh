@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds dist/V2Go-android-arm64.apk for phones or, with "tv", dist/V2Go-android-tv.apk: 32-bit, as most televisions are, and it runs on old phones too.
-# Needs the .NET 10 SDK with the android workload, the Android SDK (platform 36) and Java 17 or 21.
+# Needs the .NET 10 SDK with the android workload, Go 1.24, the Android SDK (platform 36) and Java 17 or 21.
 # The app is signed with signing/v2go.keystore, which is made the first time. Keep that folder: Android accepts updates only with the same key.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -42,6 +42,8 @@ if [ $CPU = arm ]; then
   CORE="$PWD/core/android-armeabi-v7a"
   [ -f "$CORE/libxray.so" ] && [ -f "$CORE/libv2ray.so" ] || tools/build-cores-arm.sh
 fi
+
+tools/build-dnstt.sh android $CPU "$CORE/libdnstt.so"
 
 if [ ! -f signing/v2go.keystore ]; then
   mkdir -p signing && chmod 700 signing

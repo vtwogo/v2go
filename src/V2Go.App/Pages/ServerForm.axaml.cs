@@ -25,36 +25,53 @@ public sealed partial class ServerForm : UserControl
         Flow.SelectedItem = s.Flow;
         Security.ItemsSource = (string[])[Strings.Get("none"), "TLS", "REALITY"];
         Security.SelectedIndex = s.Reality ? 2 : s.Tls ? 1 : 0;
-        Transport.SelectedItem = s.Network == "hysteria2" ? "tcp" : s.Network;
+        Transport.SelectedItem = s.Network is "hysteria2" or "wireguard" or "dnstt" ? "tcp" : s.Network;
         Method.SelectedItem = s.Method == "" ? "aes-256-gcm" : s.Method;
         Fingerprint.SelectedItem = s.Fingerprint;
+        ServerKey.Text = s.PublicKey; LocalAddress.Text = s.LocalAddress; Reserved.Text = s.Reserved; Mtu.Text = s.Mtu > 0 ? s.Mtu.ToString(CultureInfo.InvariantCulture) : "1280"; Resolvers.Text = s.Resolvers; User.Text = s.User;
+        Behind.ItemsSource = (string[])["SOCKS", "SSH", "Shadowsocks"];
+        Behind.SelectedIndex = Math.Max(0, Array.IndexOf(Ends, s.Mode));
         Protocol.SelectedItem = s.Protocol;
     }
 
+    static readonly string[] Ends = ["socks", "ssh", "shadowsocks"];
     static string Text(TextBox box) => box.Text?.Trim() ?? "";
 
     static List<string> WithCurrent(List<string> known, string current)
     {
-        if (current is not ("" or "hysteria2") && !known.Contains(current)) known.Add(current);
+        if (current is not ("" or "hysteria2" or "wireguard" or "dnstt") && !known.Contains(current)) known.Add(current);
         return known;
     }
 
     ProxyProtocol Kind => (ProxyProtocol)Protocol.SelectedItem!;
 
+    bool WireGuard => Kind == ProxyProtocol.WireGuard;
+    bool Dnstt => Kind == ProxyProtocol.Dnstt;
+    /// <summary>Neither has a transport or TLS.</summary>
+    bool Bare => WireGuard || Dnstt;
+    string End => Ends[Math.Max(0, Behind.SelectedIndex)];
     bool Vless => Kind == ProxyProtocol.Vless;
     bool Reality => Kind is ProxyProtocol.Vless or ProxyProtocol.Trojan && Security.SelectedIndex == 2;
-    bool Tls => Kind == ProxyProtocol.Hysteria2 || (Kind != ProxyProtocol.Shadowsocks && Security.SelectedIndex == 1);
+    bool Tls => Kind == ProxyProtocol.Hysteria2 || (Kind != ProxyProtocol.Shadowsocks && !Bare && Security.SelectedIndex == 1);
     // XTLS Vision works on a plain TCP stream inside TLS or REALITY.
     bool CanFlow => Vless && (Tls || Reality) && (string)Transport.SelectedItem! == "tcp";
 
     void Refresh(object? sender, RoutedEventArgs e)
     {
-        if (Protocol.SelectedItem is null || Transport.SelectedItem is null || Security.SelectedItem is null) return; // still filling the form
+        if (Protocol.SelectedItem is null || Transport.SelectedItem is null || Security.SelectedItem is null || Behind.SelectedItem is null) return; // still filling the form
         var ss = Kind == ProxyProtocol.Shadowsocks;
         var hy2 = Kind == ProxyProtocol.Hysteria2;
         MethodPanel.IsVisible = ss;
-        TransportPanel.IsVisible = HostPanel.IsVisible = !ss && !hy2;
-        TlsPanel.IsVisible = !ss;
+        TransportPanel.IsVisible = HostPanel.IsVisible = !ss && !hy2 && !Bare;
+        TlsPanel.IsVisible = !ss && !Bare;
+        ServerKeyPanel.IsVisible = Bare;
+        WireGuardPanel.IsVisible = WireGuard;
+        BehindPanel.IsVisible = ResolversPanel.IsVisible = Dnstt;
+        UserPanel.IsVisible = Dnstt && End != "shadowsocks";
+        PortPanel.IsVisible = !Dnstt;
+        Grid.SetColumnSpan(AddressPanel, Dnstt ? 3 : 1);
+        AddressLabel.Text = Strings.Get(Dnstt ? "tunnelDomain" : "address");
+        SecretLabel.Text = Strings.Get(WireGuard ? "privateKey" : Dnstt ? "password" : "secret");
         SecurityPanel.IsVisible = FingerprintPanel.IsVisible = !hy2;
         ObfsPanel.IsVisible = hy2;
         FlowPanel.IsVisible = CanFlow;
@@ -65,9 +82,23 @@ public sealed partial class ServerForm : UserControl
 
     public void ShowError()
     {
-        Error.Text = Strings.Get(Reality && !ShareLink.IsRealityKey(Text(PublicKey)) ? "invalidReality" : "invalidServer");
+        Error.Text = Strings.Get(Reality && !ShareLink.IsRealityKey(Text(PublicKey)) ? "invalidReality" : WireGuard ? "invalidWireGuard" : Dnstt ? "invalidDnstt" : "invalidServer");
         Error.IsVisible = true;
         Error.BringIntoView();
+    }
+
+    /// <summary>WireGuard, WARP or a DNS tunnel. What this form does not show stays: the noise, a second key, an SSH key.</summary>
+    Server? BareResult()
+    {
+        var port = 53;
+        if (WireGuard && !int.TryParse(Text(Port), NumberStyles.None, CultureInfo.InvariantCulture, out port)) return null;
+        var before = _original.Protocol == Kind ? _original : new() { Id = _original.Id, SubscriptionId = _original.SubscriptionId, Protocol = Kind, Network = WireGuard ? "wireguard" : "dnstt" };
+        var edited = before with { Name = Text(NameBox), Address = Text(Address), Port = port, PublicKey = Text(ServerKey), Secret = Text(Secret) };
+        edited = WireGuard ? edited with { LocalAddress = Text(LocalAddress), Reserved = Text(Reserved), Mtu = int.TryParse(Text(Mtu), NumberStyles.None, CultureInfo.InvariantCulture, out var mtu) ? mtu : 0 }
+            : edited with { Resolvers = Text(Resolvers), User = Text(User), Mode = before.Mode == "" && Behind.SelectedIndex == 0 ? _original.Protocol == Kind ? "" : "socks" : End, Method = End == "shadowsocks" && before.Method == "" ? "aes-256-gcm" : before.Method };
+        if (edited with { Name = _original.Name } == _original && _original.SourceLink is not null) return edited;
+        if (edited.Unsupported is not UnsupportedFeature.None) return edited; // another kind of tunnel, or a locked one: only its name can matter
+        return ShareLink.TryParse(ShareLink.ToLink(edited with { SourceLink = null }), out var parsed) ? parsed with { Id = edited.Id, SubscriptionId = edited.SubscriptionId, SourceLink = null } : null;
     }
 
     /// <summary>The edited server, or null if it is not valid.</summary>
@@ -75,6 +106,7 @@ public sealed partial class ServerForm : UserControl
     {
         var ss = Kind == ProxyProtocol.Shadowsocks;
         var hy2 = Kind == ProxyProtocol.Hysteria2;
+        if (Bare) return BareResult();
         if (!int.TryParse(Text(Port), NumberStyles.None, CultureInfo.InvariantCulture, out var port)) return null;
         if (Reality && !ShareLink.IsRealityKey(Text(PublicKey))) return null;
         var network = hy2 ? "hysteria2" : ss ? "tcp" : (string)Transport.SelectedItem!;

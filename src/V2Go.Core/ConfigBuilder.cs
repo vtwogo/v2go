@@ -28,9 +28,10 @@ public static class ConfigBuilder
     /// where those servers lose uTLS. HTTPUpgrade with allowInsecure stays on v5, and Xray has dropped allowInsecure, so both verify the certificate.
     /// Hysteria2 obfuscation and pinned certificates need Xray too, but obfuscation with allowInsecure runs on v4 through <see cref="SalamanderRelay"/>.
     /// The old Shadowsocks ciphers, which neither core has, go through <see cref="StreamCipherRelay"/>.
+    /// WireGuard is in Xray only, and so is the way DNS tunnels, which carry no UDP, answer questions for names.
     /// On phones with memory pages of 16 KB the published v2ray does not start, and Xray, which does, takes every server.
     /// </summary>
-    public static Engine EngineFor(Server s) => NoV2ray ||
+    public static Engine EngineFor(Server s) => NoV2ray || s.Protocol is ProxyProtocol.WireGuard or ProxyProtocol.Dnstt ||
         s.PinSha256 != "" || s.Method is XChaCha or ChaCha2022 || s is { ObfsPassword: not "", AllowInsecure: false } ? Engine.Xray :
         s.Reality || s.Flow != "" || s.Encryption != "" || s.Network == "xhttp" ? Engine.Xray
         : s is { Tls: true, AllowInsecure: true } && s.Network != "httpupgrade" ? Engine.V2rayV4 : Engine.V2rayV5;
@@ -65,10 +66,15 @@ public static class ConfigBuilder
             new JsonObject { ["protocol"] = "freedom", ["tag"] = "direct" },
             new JsonObject { ["protocol"] = "blackhole", ["tag"] = "block" },
         ];
-        if (bypass is { Interface: not "" }) foreach (var o in outbounds.Skip(IsStream(server) ? 1 : 0).Take(IsStream(server) ? 1 : 2)) GoPast(o!.AsObject(), engine, bypass); // a relay on this computer goes past by itself
+        if (bypass is { Interface: not "" }) foreach (var o in outbounds.Skip(IsRelayed(server) ? 1 : 0).Take(IsRelayed(server) ? 1 : 2)) GoPast(o!.AsObject(), engine, bypass); // a relay on this computer goes past by itself
         var resolveIps = DirectSites.IsKnown(settings.DirectCountry);
         var dns = settings.Dns.Trim() is { Length: > 0 } d ? d : "1.1.1.1"; // an IP, or a URL such as https://1.1.1.1/dns-query
-        var root = Root(v4, "warning", inbounds, outbounds, Rules(settings), resolveIps);
+        var root = Root(v4, "warning", inbounds, outbounds, Rules(settings, server.Protocol == ProxyProtocol.Dnstt), resolveIps);
+        if (server.Protocol == ProxyProtocol.Dnstt)
+        {
+            outbounds.Add(new JsonObject { ["protocol"] = "dns", ["tag"] = "dns" });
+            if (IPAddress.TryParse(dns, out _)) dns = $"tcp://{dns}";
+        }
         if (v4)
         {
             root["dns"] = new JsonObject { ["servers"] = new JsonArray(dns) };
@@ -102,20 +108,32 @@ public static class ConfigBuilder
         {
             inbounds.Add(Inbound("http", $"in-{i}", "127.0.0.1", targets[i].Port, []));
             var outbound = Outbound(ThroughRelay(targets[i].Server, relays, bypass), $"out-{i}", false);
-            if (bypass is { Interface: not "" } && !IsStream(targets[i].Server)) GoPast(outbound, engine, bypass);
+            if (bypass is { Interface: not "" } && !IsRelayed(targets[i].Server)) GoPast(outbound, engine, bypass);
             outbounds.Add(outbound);
             rules.Add(new($"out-{i}") { Inbound = $"in-{i}" });
         }
-        return Finish(Root(v4, "error", inbounds, outbounds, rules, false), engine, relays);
+        var root = Root(v4, "error", inbounds, outbounds, rules, false);
+        // The other end of WireGuard takes addresses only, so names are looked up here, through the first server: the only one, see LatencyTester.
+        if (targets[0].Server.Protocol == ProxyProtocol.WireGuard) root["dns"] = new JsonObject { ["servers"] = new JsonArray("1.1.1.1", "8.8.8.8") };
+        return Finish(root, engine, relays);
     }
 
     static CoreConfig Finish(JsonObject root, Engine engine, List<RelayTarget> relays) => new(root.ToJsonString(new() { WriteIndented = true }), engine) { Relays = relays };
 
     static bool IsStream(Server s) => s.Protocol == ProxyProtocol.Shadowsocks && StreamCipher.Methods.Contains(s.Method);
 
+    /// <summary>The core reaches it on this computer.</summary>
+    static bool IsRelayed(Server s) => IsStream(s) || s.Protocol == ProxyProtocol.Dnstt;
+
     /// <summary>Points a server that needs a relay at a local port, and notes the relay. Others are returned unchanged.</summary>
     static Server ThroughRelay(Server s, List<RelayTarget> relays, TunnelBypass? bypass)
     {
+        if (s.Protocol == ProxyProtocol.Dnstt && s.IsSupported)
+        {
+            var dns = new RelayTarget(CoreProcess.FreePorts(1)[0], "", 0, "", bypass is { Interface: not "" } i ? i.Interface : null) { Dns = s };
+            relays.Add(dns);
+            return s with { Address = "127.0.0.1", Port = dns.LocalPort };
+        }
         if (IsStream(s) && s.IsSupported)
         {
             var old = new RelayTarget(CoreProcess.FreePorts(1)[0], s.Address, s.Port, s.Secret, bypass is { Interface: not "" } t ? t.Interface : null, s.Method);
@@ -316,10 +334,31 @@ public static class ConfigBuilder
     {
         if (!s.IsSupported) throw new NotSupportedException(s.Unsupported.ToString());
         if (IsStream(s)) return new() { ["protocol"] = "socks", ["tag"] = tag, ["settings"] = new JsonObject { ["address"] = s.Address, ["port"] = s.Port } };
+        if (s is { Protocol: ProxyProtocol.Dnstt, Mode: "shadowsocks" }) return OutboundXray(new() { Protocol = ProxyProtocol.Shadowsocks, Address = s.Address, Port = s.Port, Method = s.Method, Secret = s.Secret }, tag);
+        if (s.Protocol == ProxyProtocol.Dnstt)
+        {
+            var local = new JsonObject { ["address"] = s.Address, ["port"] = s.Port };
+            if (s is { Mode: "socks", User: not "" }) { local["user"] = s.User; local["pass"] = s.Secret; }
+            return new() { ["protocol"] = "socks", ["tag"] = tag, ["settings"] = local };
+        }
+        if (s.Protocol == ProxyProtocol.WireGuard) return WireGuard(s, tag);
         var outbound = EngineFor(s) switch { Engine.Xray => OutboundXray(s, tag), Engine.V2rayV4 => OutboundV4(s, tag), _ => OutboundV5(s, tag) };
         // Multiplexing on top of QUIC-based or already multiplexed transports only adds overhead, and Vision rules it out.
         if (mux && s.Flow == "" && s.Network is "tcp" or "ws" or "httpupgrade" && !s.Method.StartsWith("2022-", StringComparison.Ordinal))
             outbound["mux"] = new JsonObject { ["enabled"] = true, ["concurrency"] = 8 };
+        return outbound;
+    }
+
+    static JsonObject WireGuard(Server s, string tag)
+    {
+        var peer = new JsonObject { ["publicKey"] = s.PublicKey, ["endpoint"] = (s.Address.Contains(':') ? $"[{s.Address}]" : s.Address) + $":{s.Port}", ["keepAlive"] = 25 };
+        if (s.PreSharedKey != "") peer["preSharedKey"] = s.PreSharedKey;
+        var settings = new JsonObject { ["secretKey"] = s.Secret, ["address"] = List(s.LocalAddress), ["peers"] = new JsonArray(peer), ["mtu"] = s.Mtu, ["noKernelTun"] = true };
+        if (s.Reserved != "") settings["reserved"] = new JsonArray(s.Reserved.Split(',').Select(b => (JsonNode)int.Parse(b, System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+        var outbound = new JsonObject { ["protocol"] = "wireguard", ["tag"] = tag, ["settings"] = settings, ["streamSettings"] = new JsonObject() };
+        // Many networks drop the handshake of WARP. Random packets before it help, and WARP itself ignores them.
+        if ((s.Noise != "" ? s.Noise : s.IsWarp ? ShareLink.Junk("5", "40-70", "2-8") : "") is { Length: > 0 } noise)
+            try { outbound["streamSettings"]!["finalmask"] = JsonNode.Parse(noise); } catch (JsonException) { }
         return outbound;
     }
 
@@ -466,6 +505,8 @@ public static class ConfigBuilder
         public string? Inbound { get; init; }
         public string? GeoSite { get; init; }
         public string? GeoIp { get; init; }
+        public string? Network { get; init; }
+        public int Port { get; init; }
         public IReadOnlyList<string> Domains { get; init; } = [];
         public IReadOnlyList<(string Ip, int Prefix)> Cidrs { get; init; } = [];
 
@@ -484,6 +525,8 @@ public static class ConfigBuilder
         public JsonObject ToV4()
         {
             var o = new JsonObject { ["type"] = "field", ["outboundTag"] = Tag };
+            if (Network is not null) o["network"] = Network;
+            if (Port > 0) o["port"] = Port;
             if (Inbound is not null) o["inboundTag"] = new JsonArray(Inbound);
             if (GeoSite is not null) o["domain"] = new JsonArray("geosite:" + GeoSite);
             if (GeoIp is not null) o["ip"] = new JsonArray("geoip:" + GeoIp);
@@ -494,9 +537,11 @@ public static class ConfigBuilder
     }
 
     /// <summary>First match wins; anything unmatched uses the first outbound, the proxy.</summary>
-    static List<Rule> Rules(AppSettings s)
+    /// <param name="tcpOnly">The server can't carry UDP. Questions for names get their answer from the core itself; browsers do without the rest.</param>
+    static List<Rule> Rules(AppSettings s, bool tcpOnly = false)
     {
         List<Rule> rules = [new("api") { Inbound = "api-in" }, .. GuestRules(), .. UserRules("block", s.BlockRules), .. UserRules("proxy", s.ProxyRules), .. UserRules("direct", s.DirectRules)];
+        if (tcpOnly) rules.InsertRange(1, [new("dns") { Network = "udp", Port = 53 }, new("block") { Network = "udp" }]);
         if (s.BlockAds) rules.Add(new("block") { GeoSite = "category-ads-all" });
         rules.Add(new("direct") { GeoIp = "private" });
         if (DirectSites.IsKnown(s.DirectCountry))

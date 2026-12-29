@@ -8,7 +8,11 @@ using System.Text;
 namespace V2Go.Core;
 
 /// <summary>What a <see cref="SalamanderRelay"/> or, with a method, a <see cref="StreamCipherRelay"/> needs: the local port the core talks to, the real server, and the network card if it matters. Without a password packets pass unchanged.</summary>
-public sealed record RelayTarget(int LocalPort, string Host, int Port, string Password, string? Interface = null, string Method = "");
+public sealed record RelayTarget(int LocalPort, string Host, int Port, string Password, string? Interface = null, string Method = "")
+{
+    /// <summary>For a <see cref="DnsTunnel"/> its whole config.</summary>
+    public Server? Dns { get; init; }
+}
 
 /// <summary>
 /// Adds Hysteria2's "salamander" obfuscation between v2ray, which lacks it, and the server.

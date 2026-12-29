@@ -31,8 +31,9 @@ public sealed partial class ServerItem(Server server) : ObservableObject
     {
         get
         {
-            var parts = new List<string> { Server.Protocol switch { ProxyProtocol.Vmess => "VMess", ProxyProtocol.Vless => "VLESS", var p => p.ToString() } };
-            if (Server.Protocol is not (ProxyProtocol.Hysteria2 or ProxyProtocol.Shadowsocks)) parts.Add(Server.Network.ToUpperInvariant());
+            var parts = new List<string> { Server.Protocol switch { ProxyProtocol.Vmess => "VMess", ProxyProtocol.Vless => "VLESS", ProxyProtocol.WireGuard => Server.IsWarp ? "WARP" : "WireGuard", ProxyProtocol.Dnstt => "DNSTT", var p => p.ToString() } };
+            if (Server.Protocol == ProxyProtocol.Dnstt) { if (Server.Mode != "") parts.Add(Server.Mode switch { "ssh" => "SSH", "socks" => "SOCKS", _ => "Shadowsocks" }); }
+            else if (Server.Protocol is not (ProxyProtocol.Hysteria2 or ProxyProtocol.Shadowsocks or ProxyProtocol.WireGuard)) parts.Add(Server.Network.ToUpperInvariant());
             if (Server.Reality) parts.Add("REALITY"); else if (Server.Tls) parts.Add("TLS");
             if (Server.Flow != "") parts.Add("Vision");
             return string.Join(" · ", parts);
@@ -525,6 +526,7 @@ public sealed partial class AppController : ObservableObject
         for (var i = 0; i < 5 && await Task.Run(SystemTunnel.OtherVpn); i++) await Task.Delay(500); // our own may still be going away
         if (await Task.Run(SystemTunnel.OtherVpn)) throw new CoreException(Strings.Get("otherVpn") + " " + Strings.Get("otherVpnHint"));
         var card = await Task.Run(SystemTunnel.Card) ?? throw new CoreException(Strings.Get("noNetwork"));
+        if (server.Protocol == ProxyProtocol.Dnstt) return new(card); // its address is no computer; DnsTunnel looks up the DNS servers
         return new(card, await Tunnel.ResolveAsync(server.Address) ?? throw new CoreException(Strings.Get("serverNotFound", server.Address)));
     }
 
@@ -571,8 +573,8 @@ public sealed partial class AppController : ObservableObject
         int? ms;
         try
         {
-            ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
-            if (ms is null && again && !IsTrouble && _core == core) ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
+            ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl, LatencyTester.TimeoutFor(item.Server)));
+            if (ms is null && again && !IsTrouble && _core == core) ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl, LatencyTester.TimeoutFor(item.Server)));
         }
         finally { _asking = false; }
         _askedAt = DateTime.UtcNow;

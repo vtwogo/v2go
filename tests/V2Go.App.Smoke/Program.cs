@@ -226,6 +226,29 @@ async Task TourAsync()
     var narrow = W().Width; W().Width = 1000; await Settle(300); asked = W().View.AskAsync("Wide", "Text", "OK"); await Settle(700); Shot("form-wide");
     Check("in a wide window it is in the middle", Math.Abs(Box("SheetBox").Center.X - 500) < 1 && Box("SheetBox").Bottom < W().Bounds.Height - 20 && !W().View.SheetGrip.IsVisible, $"{Box("SheetBox")}");
     Press(W().View.SheetOk); Check("the main button answers yes", await asked); await Settle(500); W().Width = narrow; await Settle(300);
+    // WARP and DNS tunnels have forms of their own, which fit in every language.
+    {
+        var was = Strings.Language; List<string> bad = [];
+        var warp = ShareLink.ParseMany("wireguard://yAnz5TF%2BlXXJte14tji3zlMNq%2Bhd2rYUIgJBgB3fBmk%3D@engage.cloudflareclient.com:2408?publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D&reserved=1,2,3&address=172.16.0.2%2F32#My WARP")[0];
+        var dnstt = ShareLink.ParseMany("dnst://t.example.com/dnstt/ssh?pubkey=0000111122223333444455556666777788889999aaaabbbbccccddddeeeeffff&user=me&password=pw&resolver=8.8.8.8#Tunnel")[0];
+        foreach (var l in Strings.Languages.Select(x => x.Code))
+            foreach (var s in (Server[])[warp, dnstt])
+            {
+                Strings.Use(l); W().View.Root.FlowDirection = Strings.Direction;
+                var one = new ServerForm(s); var asking = W().View.AskAsync(Strings.Get("edit"), one, Strings.Get("save")); await Settle(l is "en" or "fa" ? 600 : 120);
+                if (l is "en" or "fa") Shot($"form-{s.Protocol}-{l}".ToLowerInvariant());
+                var shown = one.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Classes.Contains("label") && t.IsEffectivelyVisible).ToList();
+                if (shown.Any(t => t.Text == "" || t.TextLayout.TextLines.Count > 1 || t.TextLayout.WidthIncludingTrailingWhitespace > t.Bounds.Width + 1) || shown.Count != (s == warp ? 9 : 8)) bad.Add($"{l} {s.Protocol} {shown.Count}");
+                if (one.Result()?.SourceLink != s.SourceLink) bad.Add(l + " link");
+                one.NameBox.Text = "New"; one.Address.Text = "other.example.com"; one.Secret.Text = s == warp ? warp.PublicKey : "new";
+                if (one.Result() is not { SourceLink: null, Name: "New", Address: "other.example.com", IsSupported: true } changedOne || changedOne.Id != s.Id || ShareLink.ToLink(changedOne) == s.SourceLink) bad.Add(l + " edit");
+                one.ServerKey.Text = "short"; if (one.Result() is not null) bad.Add(l + " wrong key");
+                W().KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); await asking; await Settle(l is "en" or "fa" ? 500 : 60);
+            }
+        Strings.Use(was); W().View.Root.FlowDirection = Strings.Direction;
+        Check("forms of WARP and DNS tunnels work in every language", bad.Count == 0, string.Join(" | ", bad));
+        Check("and the list calls them by their names", new ServerItem(warp).Subtitle == "WARP" && new ServerItem(dnstt).Subtitle == "DNSTT · SSH", new ServerItem(warp).Subtitle + " " + new ServerItem(dnstt).Subtitle);
+    }
     Check("unedited server keeps its link", new ServerForm(obfs).Result()?.SourceLink == obfs.SourceLink);
     var qr = QrCode.Create(links[0]); Check("qr code can be read back", QrCode.Read(qr) == links[0]);
     var count = c.Servers.Count;
