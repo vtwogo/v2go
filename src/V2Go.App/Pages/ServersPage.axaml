@@ -11,6 +11,7 @@
             <Button DockPanel.Dock="Right" Classes="round icon" Margin="8,0,0,0" ToolTip.Tip="{s:T add}" AutomationProperties.Name="{s:T add}">
                 <Button.Flyout>
                     <MenuFlyout Placement="Bottom">
+                        <MenuItem Name="WarpItem" Header="{s:T freeWarp}" Click="GetWarp" />
                         <MenuItem Header="{s:T addSubscription}" Click="AddSubscription" />
                         <MenuItem Header="{s:T addManual}" Click="AddManual" />
                         <MenuItem Name="CodeItem" Header="{s:T enterCode}" Click="EnterCode" />
@@ -35,6 +36,7 @@
             <PathIcon Data="{StaticResource ClipboardPaste}" Width="40" Height="40" Foreground="{DynamicResource Muted}" />
             <TextBlock Classes="primary" Text="{s:T emptyTitle}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
             <TextBlock Name="EmptyText" Classes="secondary" Text="{s:T emptyText}" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" />
+            <Button Name="EmptyWarp" Classes="round soft" Content="{s:T freeWarp}" Click="GetWarp" HorizontalAlignment="Center" Margin="0,18,0,0" />
         </StackPanel>
         <ListBox s:Fade.Top="True" Name="List" Grid.Row="3" Classes="rows" Padding="0,0,0,94" Margin="-8,8,-8,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Tapped="RowTapped" KeyDown="RowKey">
             <ListBox.DataTemplates>

@@ -43,6 +43,29 @@ public sealed class LatencyTester(string coreDirectory, Action<Process>? onStart
             await Task.WhenAll(servers.Zip(ports, async (server, port) => report(server, await MeasureAsync(port, url, TimeoutFor(server), ct))));
     }
 
+    /// <summary>
+    /// Whether a server also goes on working, with the delay of its last answer. Some networks let WireGuard begin and cut it off half a second later,
+    /// which one request alone would not notice.
+    /// </summary>
+    public async Task<int?> HoldsAsync(Server server, string url, TunnelBypass? bypass = null, CancellationToken ct = default)
+    {
+        server = await Tunnel.LocateAsync(server, ct);
+        var port = CoreProcess.FreePorts(1)[0];
+        try
+        {
+            await using var core = await CoreProcess.StartAsync(coreDirectory, ConfigBuilder.BuildForLatency([(server, port)], bypass), port, null, onStarted, ct: ct);
+            int? delay = null;
+            for (var i = 0; i < 4; i++)
+            {
+                if (i > 0) await Task.Delay(700, ct);
+                delay = await MeasureAsync(port, url, TimeSpan.FromSeconds(i == 0 ? 5 : 3), ct);
+                if (delay is null) return null;
+            }
+            return delay;
+        }
+        catch (CoreException) { return null; }
+    }
+
     /// <summary>Milliseconds for one request through a local HTTP proxy port, or null if it failed.</summary>
     public static async Task<int?> MeasureAsync(int port, string url, TimeSpan? timeout = null, CancellationToken ct = default)
     {

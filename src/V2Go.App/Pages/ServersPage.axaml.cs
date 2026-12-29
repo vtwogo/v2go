@@ -34,6 +34,7 @@ public sealed partial class ServersPage : UserControl
         InitializeComponent();
         CodeItem.IsVisible = ShortCode.Exists;
         ScanItem.IsVisible = Platform.HasCamera;
+        WarpItem.IsVisible = EmptyWarp.IsVisible = !OperatingSystem.IsIOS(); // no VPN there yet
         List.ItemsSource = _rows;
         if (!Look.Tv) return;
         Body.MaxWidth = 640;
@@ -177,6 +178,34 @@ public sealed partial class ServersPage : UserControl
         var url = form.Url.Text?.Trim() ?? "";
         if (SubscriptionService.IsSubscriptionUrl(url)) { await _controller.AddSubscriptionAsync(form.NameBox.Text?.Trim() ?? "", url); ShowNewest(); }
         else await ImportAsync(url);
+    }
+
+    /// <summary>A free config from Cloudflare, or a better address for the one from before.</summary>
+    async void GetWarp(object? sender, RoutedEventArgs e)
+    {
+        if (_controller.OwnWarp is null)
+        {
+            var terms = new Button { Name = "WarpTerms", Classes = { "round", "plain" }, Content = Strings.Get("warpTerms"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 12, 0, 0) };
+            terms.Click += (_, _) => { if (!Platform.Open(Warp.Terms)) terms.Content = new TextBlock { Text = Warp.Terms, FlowDirection = FlowDirection.LeftToRight, TextWrapping = TextWrapping.Wrap }; };
+            var about = new StackPanel { Children = { new TextBlock { Name = "WarpAbout", Text = Strings.Get("warpAbout"), FontSize = 14, LineHeight = 22, TextWrapping = TextWrapping.Wrap }, terms } };
+            if (!await Window.AskAsync(Strings.Get("freeWarp"), about, Strings.Get("warpAgree"))) return;
+        }
+        var status = new TextBlock { Name = "WarpStatus", Text = Strings.Get(_controller.OwnWarp is null ? "warpMaking" : "warpFinding"), FontSize = 14, LineHeight = 22, TextWrapping = TextWrapping.Wrap };
+        var spin = new Avalonia.Controls.Shapes.Arc { Classes = { "spin" }, HorizontalAlignment = HorizontalAlignment.Left };
+        var connect = new Button { Name = "WarpConnect", Classes = { "round", "main" }, Content = Strings.Get("connect"), HorizontalAlignment = HorizontalAlignment.Stretch, IsVisible = false };
+        connect.Click += async (_, _) =>
+        {
+            Window.CloseDrawer();
+            if (_controller.Servers.FirstOrDefault(s => s.Server.Id == _controller.OwnWarp?.Id) is { IsActive: false } own) await _controller.ToggleAsync(own);
+        };
+        var drawer = new StackPanel { Spacing = 14, Children = { new TextBlock { Classes = { "title" }, FontSize = 20, Text = Strings.Get("freeWarp") }, status, spin, connect } };
+        Window.ShowDrawer(drawer);
+        var trouble = await _controller.GetWarpAsync(() => status.Text = Strings.Get("warpFinding"));
+        spin.IsVisible = false;
+        status.Text = Strings.Get(trouble ?? "warpReady");
+        connect.IsVisible = trouble is null && _controller.Servers.FirstOrDefault(s => s.Server.Id == _controller.OwnWarp?.Id) is { IsActive: false };
+        if (Look.Tv && connect.IsVisible && connect.IsAttachedToVisualTree()) Dispatcher.UIThread.Post(() => connect.Focus(NavigationMethod.Directional));
+        if (_controller.OwnWarp is not null) ShowNewest();
     }
 
     async void EnterCode(object? sender, RoutedEventArgs e)

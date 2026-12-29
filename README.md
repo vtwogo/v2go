@@ -48,6 +48,8 @@ The TV file is 32-bit, because most TVs only run 32-bit apps. It also works on o
 | Transports | TCP, WebSocket, HTTPUpgrade, gRPC, XHTTP, HTTP/2, mKCP, QUIC |
 | Security | TLS, uTLS, REALITY, XTLS Vision, VLESS encryption |
 
+**Free WARP:** in the add menu the app can make an anonymous WARP account for the device, after showing what that means and Cloudflare's terms. The private key stays on the device. It then tries several Cloudflare addresses and takes the first one that also holds for a few seconds, as some networks cut WireGuard off right after it begins. This way of registering is not documented by Cloudflare for other programs and may stop working; existing configs are not affected.
+
 **Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, the extra encryption layer of trojan-go, AmneziaWG with changed packet headers, and DNS tunnels other than dnstt. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; V2Go recognises them and asks for the original link.
 
 If a link has `allowInsecure`, the core cannot use uTLS with it, so ordinary TLS is used.
@@ -89,6 +91,7 @@ dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens ev
 | Folder | What is in it |
 | --- | --- |
 | `src/V2Go.Core` | Reading links, building configs, running the cores, ping and subscriptions. Independent of the system |
+| `dnstt` | The DNS tunnel, a small Go program that runs next to the core ([details](dnstt/README.md)) |
 | `src/V2Go.App` | The app (Avalonia). The parts for each system are in `Platform` |
 | `src/V2Go.App/Languages` | The texts. A new language needs a file here, a line in `Strings.Languages` and a column in `src/V2Go.Core/countries.txt` |
 | `website` | The landing page, with no build step. Download links and the GitHub address are at the top of `main.js`. A push to `main` publishes it on GitHub Pages, with the support address from the `SUPPORT` secret |

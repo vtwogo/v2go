@@ -29,7 +29,7 @@ public static class Strings
         _texts = Language == "en" ? English : Load(Language);
     }
 
-    /// <summary>Lines of key=text. A key that ends in .mac, .win or .android is for that system only, and comes after the general one.</summary>
+    /// <summary>Lines of key=text, where \n starts a new line. A key that ends in .mac, .win or .android is for that system only, and comes after the general one.</summary>
     public static Dictionary<string, string> Load(string language)
     {
 #if MACOS
@@ -43,7 +43,7 @@ public static class Strings
         Dictionary<string, string> texts = [];
         while (reader.ReadLine() is { } line)
             if (line.Split('=', 2) is [var key, var text] && (!key.Contains('.') || key.EndsWith(own, StringComparison.Ordinal)))
-                texts[key.Split('.')[0]] = text;
+                texts[key.Split('.')[0]] = text.Replace("\\n", "\n");
         return texts;
     }
 

@@ -19,7 +19,7 @@ Directory.CreateDirectory(output);
 var link = Path.Combine(AppContext.BaseDirectory, "core");
 if (cores != "" && !Directory.Exists(link)) Directory.CreateSymbolicLink(link, Path.GetFullPath(cores));
 
-UsageCount.Address = UpdateCheck.Address = ""; // the tour must not reach the real server
+UsageCount.Address = UpdateCheck.Address = ""; Warp.Address = "http://127.0.0.1:9"; // the tour must not reach the real server
 var failed = 0;
 void Check(string name, bool ok, object? detail = null) { if (!ok) failed++; Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name} {detail}"); }
 
@@ -136,6 +136,7 @@ async Task TourAsync()
     Rect Box(string name) { var x = Find<Control>(name); return new Rect(x.Bounds.Size).TransformToAABB(x.TransformToVisual(W())!.Value); }
     void Press(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, b));
 
+    if (args.ElementAtOrDefault(2) == "warp") { App.Current.ShowWindow(); await c.ImportAsync("trojan://new@127.0.0.1:9#One"); await FreeWarpAsync(); return; }
     if (args.ElementAtOrDefault(2) == "tv") { App.Current.ShowWindow(); await c.ImportAsync("trojan://new@127.0.0.1:9#One"); foreach (var l in (string[])["en", "fa"]) { c.Settings.Language = l; c.Relocalize(); await TvNoticeAsync(); } return; } // only this part
     App.Current.ShowWindow();
     foreach (var language in Strings.Languages.Select(l => l.Code).OrderBy(l => l == "fa")) // the rest of the tour is in Persian
@@ -249,6 +250,7 @@ async Task TourAsync()
         Check("forms of WARP and DNS tunnels work in every language", bad.Count == 0, string.Join(" | ", bad));
         Check("and the list calls them by their names", new ServerItem(warp).Subtitle == "WARP" && new ServerItem(dnstt).Subtitle == "DNSTT · SSH", new ServerItem(warp).Subtitle + " " + new ServerItem(dnstt).Subtitle);
     }
+    await FreeWarpAsync();
     Check("unedited server keeps its link", new ServerForm(obfs).Result()?.SourceLink == obfs.SourceLink);
     var qr = QrCode.Create(links[0]); Check("qr code can be read back", QrCode.Read(qr) == links[0]);
     var count = c.Servers.Count;
@@ -645,6 +647,26 @@ async Task TourAsync()
 #if !MACOS
     Check("system proxy restored", ProxyState() == proxyBefore, ProxyState());
 #endif
+    // The free WARP says first what it is, and only then makes an account.
+    async Task FreeWarpAsync()
+    {
+        var was = Strings.Language; List<string> bad = []; W().View.Open(typeof(ServersPage)); await Settle(300);
+        foreach (var l in Strings.Languages.Select(x => x.Code))
+        {
+            Strings.Use(l); W().View.Root.FlowDirection = Strings.Direction;
+            ((ServersPage)W().View.Page!).WarpItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); await Settle(700);
+            if (l is "en" or "fa") Shot("warp-" + l);
+            if (Find<TextBlock>("WarpAbout").Text != Strings.Get("warpAbout") || !Find<TextBlock>("WarpAbout").Text!.Contains("\n\n") || Box("SheetOk").Bottom > W().Bounds.Height || Find<ScrollViewer>("SheetScroll") is var sc && sc.Extent.Height > sc.Viewport.Height + 1 || c.OwnWarp is not null) bad.Add($"{l} {Find<TextBlock>("WarpAbout").Text![..12]} {Box("SheetOk")} {Find<ScrollViewer>("SheetScroll").Extent} {Find<ScrollViewer>("SheetScroll").Viewport}");
+            W().KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); await Settle(l is "en" or "fa" ? 600 : 400);
+        }
+        Strings.Use(was); W().View.Root.FlowDirection = Strings.Direction;
+        Check("free WARP explains itself first, in every language", bad.Count == 0 && !W().View.Drawer.IsVisible, string.Join(" ", bad));
+        ((ServersPage)W().View.Page!).WarpItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); await Settle(600);
+        Press(Find<Button>("SheetOk")); await Settle(600); for (var i = 0; i < 40 && Find<TextBlock>("WarpStatus").Text != Strings.Get("warpNoAccount"); i++) await Settle(200);
+        Check("and says so when Cloudflare can't be reached", Find<TextBlock>("WarpStatus").Text == Strings.Get("warpNoAccount") && !Find<Button>("WarpConnect").IsVisible && c.OwnWarp is null); Shot("warp-failed");
+        W().View.CloseDrawer(); await Settle(500);
+    }
+
     // On a television the notice of a newer version is reached and closed with the remote control.
     async Task TvNoticeAsync()
     {

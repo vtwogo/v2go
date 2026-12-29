@@ -119,6 +119,8 @@ public sealed class AppData
     public string? SelectedServerId { get; set; }
     public UsageState Usage { get; set; } = new();
     public UpdateState Update { get; set; } = new();
+    /// <summary>The config that the app has made with a free account, see <see cref="Warp"/>.</summary>
+    public string? WarpId { get; set; }
     /// <summary>Of the owner of the project, who has asked for the number of users on this device.</summary>
     public string? UsersPassword { get; set; }
 }

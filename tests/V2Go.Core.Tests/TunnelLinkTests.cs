@@ -163,7 +163,51 @@ public sealed class TunnelLinkTests
         int? ms = null;
         await new LatencyTester(Dir).TestAsync([s with { Address = "localhost" }, s with { Id = "x", PublicKey = Peer }], "http://93.184.216.34/", (who, n) => { if (who.Id == s.Id) ms = n; else Assert.Null(n); });
         Assert.NotNull(ms);
+        // The search passes over what does not answer.
+        var found = await Warp.FindAsync(new(Dir), s, "http://93.184.216.34/", null, [s with { PublicKey = Peer }, s with { Id = "good" }]);
+        Assert.True(found is { Server.Id: "good", Delay: > 0 });
+        Assert.Null(await Warp.FindAsync(new(Dir), s, "http://93.184.216.34/", null, [s with { PublicKey = Peer }]));
         Assert.Equal("127.0.0.1", (await Tunnel.LocateAsync(s with { Address = "localhost" })).Address);
+    }
+
+    [Fact]
+    public async Task Makes_a_free_warp_account_and_finds_an_address()
+    {
+        var port = CoreProcess.FreePorts(1)[0];
+        using var web = new HttpListener();
+        web.Prefixes.Add($"http://127.0.0.1:{port}/");
+        web.Start();
+        var before = Warp.Address;
+        Warp.Address = $"http://127.0.0.1:{port}/v0";
+        try
+        {
+            async Task<JsonNode> Answer(int status, string text)
+            {
+                var c = await web.GetContextAsync();
+                Assert.Equal(("POST", "/v0/reg"), (c.Request.HttpMethod, c.Request.Url!.AbsolutePath));
+                var asked = JsonNode.Parse(await new StreamReader(c.Request.InputStream).ReadToEndAsync())!;
+                c.Response.StatusCode = status;
+                c.Response.OutputStream.Write(Encoding.UTF8.GetBytes(text));
+                c.Response.Close();
+                return asked;
+            }
+            foreach (var (status, text) in ((int, string)[])[(429, ""), (200, "<html>"), (200, "{}"), (200, """{"config":{"peers":[]}}""")])
+            {
+                var serve = Answer(status, text);
+                await Assert.ThrowsAsync<HttpRequestException>(() => Warp.CreateAsync(Dir, null));
+                await serve;
+            }
+            var good = Answer(200, """{"config":{"client_id":"AQID","peers":[{"public_key":"KEY","endpoint":{"host":"engage.cloudflareclient.com:2408"}}],"interface":{"addresses":{"v4":"172.16.0.2","v6":"2606:4700::5"}}}}""".Replace("KEY", ShareLink.WarpKey));
+            var s = Again(await Warp.CreateAsync(Dir, null));
+            var sent = await good;
+            Assert.True(s is { IsWarp: true, Address: "engage.cloudflareclient.com", Port: 2408, Reserved: "1,2,3", LocalAddress: "172.16.0.2, 2606:4700::5", Name: "WARP" });
+            Assert.DoesNotContain(s.Secret, sent.ToJsonString()); // the private key stays here
+            Assert.Equal(32, Convert.FromBase64String(sent["key"]!.ToString()).Length);
+            Assert.True(DateTime.TryParse(sent["tos"]!.ToString(), out _));
+            var places = Warp.Places(s);
+            Assert.True(places.Count == 16 && places.Select(p => (p.Address, p.Port)).Distinct().Count() > 12 && places.All(p => p.Secret == s.Secret && IPAddress.TryParse(p.Address, out _)));
+        }
+        finally { Warp.Address = before; }
     }
 
     /// <summary>The key pair and the program of the other end, which tools/build-dnstt.sh puts beside the cores with "server".</summary>
