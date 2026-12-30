@@ -40,7 +40,7 @@ public static partial class ShareLink
     private static partial Regex NpvLink();
 
     // A link reaches to the end of its line, because names have spaces, or to the next link.
-    [GeneratedRegex(@"(?<![a-z0-9])(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2|wireguard|wg|dnst|dnstt|slipnet)://.+?(?=$|\s+(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2|wireguard|wg|dnst|dnstt|slipnet)://)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    [GeneratedRegex(@"(?<![a-z0-9])(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2|wireguard|wg|dnst|dnstt|slipnet|masque)://.+?(?=$|\s+(vmess|vless|trojan|trojan-go|ss|hysteria2|hy2|wireguard|wg|dnst|dnstt|slipnet|masque)://)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex Links();
 
     // Marks for the writing direction and such, which come along when text is copied from messengers. Those that emoji need stay.
@@ -68,6 +68,7 @@ public static partial class ShareLink
                 "dnst" => ParseDnst(body),
                 "dnstt" => ParseDnstt(body),
                 "slipnet" => ParseSlipNet(body),
+                "masque" => ParseMasque(body),
                 _ => null,
             };
             if (parsed is null || Checked(parsed) is not { } good) return false;
@@ -288,6 +289,7 @@ public static partial class ShareLink
         {
             case ProxyProtocol.WireGuard: return WireGuardLink(s, host, name);
             case ProxyProtocol.Dnstt: return DnstLink(s, name);
+            case ProxyProtocol.Masque: return MasqueLink(s, host, name);
             case ProxyProtocol.Vmess:
                 var json = new JsonObject
                 {

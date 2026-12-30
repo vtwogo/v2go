@@ -31,7 +31,7 @@ public static class ConfigBuilder
     /// WireGuard is in Xray only, and so is the way DNS tunnels, which carry no UDP, answer questions for names.
     /// On phones with memory pages of 16 KB the published v2ray does not start, and Xray, which does, takes every server.
     /// </summary>
-    public static Engine EngineFor(Server s) => NoV2ray || s.Protocol is ProxyProtocol.WireGuard or ProxyProtocol.Dnstt ||
+    public static Engine EngineFor(Server s) => NoV2ray || s.Protocol is ProxyProtocol.WireGuard or ProxyProtocol.Dnstt or ProxyProtocol.Masque ||
         s.PinSha256 != "" || s.Method is XChaCha or ChaCha2022 || s is { ObfsPassword: not "", AllowInsecure: false } ? Engine.Xray :
         s.Reality || s.Flow != "" || s.Encryption != "" || s.Network == "xhttp" ? Engine.Xray
         : s is { Tls: true, AllowInsecure: true } && s.Network != "httpupgrade" ? Engine.V2rayV4 : Engine.V2rayV5;
@@ -123,16 +123,16 @@ public static class ConfigBuilder
     static bool IsStream(Server s) => s.Protocol == ProxyProtocol.Shadowsocks && StreamCipher.Methods.Contains(s.Method);
 
     /// <summary>The core reaches it on this computer.</summary>
-    static bool IsRelayed(Server s) => IsStream(s) || s.Protocol == ProxyProtocol.Dnstt;
+    static bool IsRelayed(Server s) => IsStream(s) || s.Protocol is ProxyProtocol.Dnstt or ProxyProtocol.Masque;
 
     /// <summary>Points a server that needs a relay at a local port, and notes the relay. Others are returned unchanged.</summary>
     static Server ThroughRelay(Server s, List<RelayTarget> relays, TunnelBypass? bypass)
     {
-        if (s.Protocol == ProxyProtocol.Dnstt && s.IsSupported)
+        if (s.Protocol is ProxyProtocol.Dnstt or ProxyProtocol.Masque && s.IsSupported)
         {
-            var dns = new RelayTarget(CoreProcess.FreePorts(1)[0], "", 0, "", bypass is { Interface: not "" } i ? i.Interface : null) { Dns = s };
-            relays.Add(dns);
-            return s with { Address = "127.0.0.1", Port = dns.LocalPort };
+            var helper = new RelayTarget(CoreProcess.FreePorts(1)[0], "", 0, "", bypass is { Interface: not "" } i ? i.Interface : null) { Config = s };
+            relays.Add(helper);
+            return s with { Address = "127.0.0.1", Port = helper.LocalPort };
         }
         if (IsStream(s) && s.IsSupported)
         {
@@ -335,7 +335,7 @@ public static class ConfigBuilder
         if (!s.IsSupported) throw new NotSupportedException(s.Unsupported.ToString());
         if (IsStream(s)) return new() { ["protocol"] = "socks", ["tag"] = tag, ["settings"] = new JsonObject { ["address"] = s.Address, ["port"] = s.Port } };
         if (s is { Protocol: ProxyProtocol.Dnstt, Mode: "shadowsocks" }) return OutboundXray(new() { Protocol = ProxyProtocol.Shadowsocks, Address = s.Address, Port = s.Port, Method = s.Method, Secret = s.Secret }, tag);
-        if (s.Protocol == ProxyProtocol.Dnstt)
+        if (s.Protocol is ProxyProtocol.Dnstt or ProxyProtocol.Masque)
         {
             var local = new JsonObject { ["address"] = s.Address, ["port"] = s.Port };
             if (s is { Mode: "socks", User: not "" }) { local["user"] = s.User; local["pass"] = s.Secret; }

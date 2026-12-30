@@ -59,13 +59,13 @@ public sealed class CoreProcess : ITunnel
         process.ErrorDataReceived += Receive;
         try
         {
-            foreach (var r in config.Relays.Where(r => r.Dns is not null))
+            foreach (var r in config.Relays.Where(r => r.Config is not null))
             {
-                var tunnel = await DnsTunnel.StartAsync(coreDirectory, r, onLog, onStarted, ct);
+                var tunnel = await Helper.StartAsync(coreDirectory, r, onLog, onStarted, ct);
                 core._relays.Add(tunnel);
                 tunnel.Ended += message => { if (!core._stopping) core.Crashed?.Invoke(message); };
             }
-            try { foreach (var r in config.Relays.Where(r => r.Dns is null)) core._relays.Add(r.Method != "" ? new StreamCipherRelay(r) : new SalamanderRelay(r)); }
+            try { foreach (var r in config.Relays.Where(r => r.Config is null)) core._relays.Add(r.Method != "" ? new StreamCipherRelay(r) : new SalamanderRelay(r)); }
             catch (SocketException e) { throw new CoreException(e.Message); }
             process.Start();
             onStarted?.Invoke(process);

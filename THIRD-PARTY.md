@@ -7,6 +7,9 @@
 | dnstt (`core/dnstt`, changed, source in `dnstt/`) | CC0 1.0 | https://www.bamsoftware.com/software/dnstt/, https://github.com/Mygod/dnstt |
 | In dnstt: kcp-go, smux | MIT | https://github.com/xtaci |
 | In dnstt: uTLS, flynn/noise, golang.org/x | BSD 3-Clause | https://github.com/refraction-networking/utls, https://github.com/flynn/noise, https://go.dev |
+| In masque: wireguard-go (network stack) | MIT | https://git.zx2c4.com/wireguard-go |
+| In masque: gVisor | Apache 2.0 | https://github.com/google/gvisor |
+| usque, connect-ip-go (how WARP uses HTTP/2; no code of theirs) | MIT | https://github.com/Diniboy1123/usque |
 | geoip.dat | CC BY-SA 4.0 | https://github.com/v2fly/geoip |
 | geosite.dat | MIT | https://github.com/v2fly/domain-list-community |
 | Avalonia | MIT | https://github.com/AvaloniaUI/Avalonia |

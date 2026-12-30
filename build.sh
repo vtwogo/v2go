@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/V2Go-windows-<arch>.zip. Runs on macOS, Linux or Windows (Git Bash); needs the .NET 10 SDK and Go 1.24.
+# Builds dist/V2Go-windows-<arch>.zip. Runs on macOS, Linux or Windows (Git Bash); needs the .NET 10 SDK and Go 1.25.
 # Usage: ./build.sh [x64|arm64]
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -41,7 +41,7 @@ rm -f "$OUT"/*.pdb
 mkdir -p "$OUT/core" "$OUT/licenses"
 unzip -qo "$V2RAY" v2ray.exe geoip.dat geosite.dat -d "$OUT/core"
 unzip -qo "$XRAY" xray.exe wintun.dll -d "$OUT/core"
-tools/build-dnstt.sh windows "${ARCH/x64/amd64}" "$PWD/$OUT/core/dnstt.exe"
+for p in dnstt masque; do tools/build-go.sh $p windows "${ARCH/x64/amd64}" "$OUT/core/$p.exe"; done
 unzip -qo "$XRAY" LICENSE-Wintun -d "$OUT/licenses"
 cp THIRD-PARTY.md "$OUT/"
 cp src/V2Go.App/Assets/Fonts/OFL-*.txt "$OUT/licenses/"

@@ -1,5 +1,5 @@
--- V2Go: short codes and the user count. Run once in the SQL Editor of the Supabase project; running it again changes nothing.
--- The key inside the app is public, so it can only call the four functions at the end. The tables can't be reached with it.
+-- V2Go: short codes, the user count and accounts for free WARP. Run once in the SQL Editor of the Supabase project; running it again changes nothing.
+-- The key inside the app is public, so it can only call the five functions at the end. The tables can't be reached with it.
 begin;
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
@@ -97,8 +97,45 @@ create or replace view private.stats as
          count(distinct person) filter (where day > today - 30 and os = 'android') as android
   from t left join private.days on true;
 
+-- An anonymous WARP account, for networks where Cloudflare's own address for this is blocked. The user has agreed to Cloudflare's terms in the app.
+-- Only the public key of the device passes through here, and nothing is kept: not the key, not the account, and not its token, which is not even handed on.
+-- Answers {"state": "ok", "config": ...}, or the state bad, busy or failed.
+create extension if not exists http with schema extensions;
+create table if not exists private.accounts (day date primary key, n int not null);
+alter table private.accounts enable row level security;
+create or replace function public.warp_account(key text) returns json language plpgsql security definer set search_path = 'extensions' set statement_timeout = '20s' as $$
+declare
+  api constant text := 'https://api.cloudflareclient.com/v0a2158/reg';
+  today int;
+  answer record;
+  made json;
+begin
+  -- A public key on the curve P-256, always 91 bytes that begin in the same way
+  if key is null or key !~ '^MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE[A-Za-z0-9+/]{86}==$' then return json_build_object('state', 'bad'); end if;
+  if private.too_many('warp', 3) then return json_build_object('state', 'busy'); end if;
+  delete from private.accounts a where a.day < current_date;
+  insert into private.accounts as a values (current_date, 1) on conflict (day) do update set n = a.n + 1 returning a.n into today;
+  if today > 1000 then return json_build_object('state', 'busy'); end if; -- so that nobody uses this project to make accounts in masses
+  begin -- a block of its own, as a failure takes back what was done in it, and the counting above has to stay
+    perform http_set_curlopt('CURLOPT_TIMEOUT_MS', '8000');
+    -- Every account begins with a key for WireGuard, here one that nobody has the other half of.
+    select r.status, r.content into answer from http(('POST', api, array[http_header('User-Agent', 'V2Go')], 'application/json', json_build_object(
+      'key', encode(sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text, 'UTF8')), 'base64'), 'tos', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+      'type', 'Android', 'model', 'PC', 'locale', 'en_US', 'install_id', '', 'fcm_token', '')::text)::http_request) r;
+    if answer.status <> 200 then return json_build_object('state', 'failed'); end if;
+    made := answer.content::json;
+    if made->>'id' !~ '^[A-Za-z0-9.-]+$' or made->>'token' !~ '^[A-Za-z0-9._-]+$' then return json_build_object('state', 'failed'); end if;
+    select r.status, r.content into answer from http(('PATCH', api || '/' || (made->>'id'), array[http_header('User-Agent', 'V2Go'), http_header('Authorization', 'Bearer ' || (made->>'token'))], 'application/json',
+      json_build_object('key', key, 'key_type', 'secp256r1', 'tunnel_type', 'masque')::text)::http_request) r;
+    if answer.status <> 200 then return json_build_object('state', 'failed'); end if;
+    made := answer.content::json->'config';
+    return json_build_object('state', 'ok', 'config', json_build_object('peers', json_build_array(json_build_object('public_key', made->'peers'->0->>'public_key')), 'interface', made->'interface'));
+  exception when others then return json_build_object('state', 'failed'); -- not reached, too slow, or an unknown answer
+  end;
+end $$;
+
 revoke all on all tables in schema private from public, anon, authenticated;
 revoke all on all functions in schema private from public, anon, authenticated;
-revoke all on function public.save_code(text, text), public.read_code(text), public.ping(text, text), public.user_count(text) from public, anon, authenticated;
-grant execute on function public.save_code(text, text), public.read_code(text), public.ping(text, text), public.user_count(text) to anon;
+revoke all on function public.save_code(text, text), public.read_code(text), public.ping(text, text), public.user_count(text), public.warp_account(text) from public, anon, authenticated;
+grant execute on function public.save_code(text, text), public.read_code(text), public.ping(text, text), public.user_count(text), public.warp_account(text) to anon;
 commit;

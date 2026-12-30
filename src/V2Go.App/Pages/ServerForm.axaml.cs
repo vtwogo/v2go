@@ -15,7 +15,7 @@ public sealed partial class ServerForm : UserControl
     {
         _original = s;
         InitializeComponent();
-        Protocol.ItemsSource = Enum.GetValues<ProxyProtocol>();
+        Protocol.ItemsSource = Enum.GetValues<ProxyProtocol>().Where(p => p != ProxyProtocol.Masque || s.Protocol == p).ToArray(); // the app makes that one itself
         Transport.ItemsSource = WithCurrent(["tcp", "ws", "httpupgrade", "xhttp", "grpc", "h2", "kcp", "quic"], s.Network);
         Method.ItemsSource = WithCurrent([.. ShareLink.SsMethods], s.Method);
         Fingerprint.ItemsSource = WithCurrent(["", "chrome", "firefox", "safari", "ios", "android", "edge", "random"], s.Fingerprint);
@@ -25,7 +25,7 @@ public sealed partial class ServerForm : UserControl
         Flow.SelectedItem = s.Flow;
         Security.ItemsSource = (string[])[Strings.Get("none"), "TLS", "REALITY"];
         Security.SelectedIndex = s.Reality ? 2 : s.Tls ? 1 : 0;
-        Transport.SelectedItem = s.Network is "hysteria2" or "wireguard" or "dnstt" ? "tcp" : s.Network;
+        Transport.SelectedItem = s.Network is "hysteria2" or "wireguard" or "dnstt" or "masque" ? "tcp" : s.Network;
         Method.SelectedItem = s.Method == "" ? "aes-256-gcm" : s.Method;
         Fingerprint.SelectedItem = s.Fingerprint;
         ServerKey.Text = s.PublicKey; LocalAddress.Text = s.LocalAddress; Reserved.Text = s.Reserved; Mtu.Text = s.Mtu > 0 ? s.Mtu.ToString(CultureInfo.InvariantCulture) : "1280"; Resolvers.Text = s.Resolvers; User.Text = s.User;
@@ -39,7 +39,7 @@ public sealed partial class ServerForm : UserControl
 
     static List<string> WithCurrent(List<string> known, string current)
     {
-        if (current is not ("" or "hysteria2" or "wireguard" or "dnstt") && !known.Contains(current)) known.Add(current);
+        if (current is not ("" or "hysteria2" or "wireguard" or "dnstt" or "masque") && !known.Contains(current)) known.Add(current);
         return known;
     }
 
@@ -48,7 +48,8 @@ public sealed partial class ServerForm : UserControl
     bool WireGuard => Kind == ProxyProtocol.WireGuard;
     bool Dnstt => Kind == ProxyProtocol.Dnstt;
     /// <summary>Neither has a transport or TLS.</summary>
-    bool Bare => WireGuard || Dnstt;
+    bool Masque => Kind == ProxyProtocol.Masque;
+    bool Bare => WireGuard || Dnstt || Masque;
     string End => Ends[Math.Max(0, Behind.SelectedIndex)];
     bool Vless => Kind == ProxyProtocol.Vless;
     bool Reality => Kind is ProxyProtocol.Vless or ProxyProtocol.Trojan && Security.SelectedIndex == 2;
@@ -64,7 +65,8 @@ public sealed partial class ServerForm : UserControl
         MethodPanel.IsVisible = ss;
         TransportPanel.IsVisible = HostPanel.IsVisible = !ss && !hy2 && !Bare;
         TlsPanel.IsVisible = !ss && !Bare;
-        ServerKeyPanel.IsVisible = Bare;
+        ServerKeyPanel.IsVisible = WireGuard || Dnstt;
+        SecretPanel.IsVisible = !Masque;
         WireGuardPanel.IsVisible = WireGuard;
         BehindPanel.IsVisible = ResolversPanel.IsVisible = Dnstt;
         UserPanel.IsVisible = Dnstt && End != "shadowsocks";
@@ -91,7 +93,8 @@ public sealed partial class ServerForm : UserControl
     Server? BareResult()
     {
         var port = 53;
-        if (WireGuard && !int.TryParse(Text(Port), NumberStyles.None, CultureInfo.InvariantCulture, out port)) return null;
+        if (!Dnstt && !int.TryParse(Text(Port), NumberStyles.None, CultureInfo.InvariantCulture, out port)) return null;
+        if (Masque) return ShareLink.TryParse(ShareLink.ToLink(_original with { Name = Text(NameBox), Address = Text(Address), Port = port, SourceLink = null }), out var own) ? own with { Id = _original.Id, SubscriptionId = _original.SubscriptionId, SourceLink = null } : null;
         var before = _original.Protocol == Kind ? _original : new() { Id = _original.Id, SubscriptionId = _original.SubscriptionId, Protocol = Kind, Network = WireGuard ? "wireguard" : "dnstt" };
         var edited = before with { Name = Text(NameBox), Address = Text(Address), Port = port, PublicKey = Text(ServerKey), Secret = Text(Secret) };
         edited = WireGuard ? edited with { LocalAddress = Text(LocalAddress), Reserved = Text(Reserved), Mtu = int.TryParse(Text(Mtu), NumberStyles.None, CultureInfo.InvariantCulture, out var mtu) ? mtu : 0 }

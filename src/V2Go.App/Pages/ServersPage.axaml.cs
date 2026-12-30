@@ -200,7 +200,7 @@ public sealed partial class ServersPage : UserControl
         };
         var drawer = new StackPanel { Spacing = 14, Children = { new TextBlock { Classes = { "title" }, FontSize = 20, Text = Strings.Get("freeWarp") }, status, spin, connect } };
         Window.ShowDrawer(drawer);
-        var trouble = await _controller.GetWarpAsync(() => status.Text = Strings.Get("warpFinding"));
+        var trouble = await _controller.GetWarpAsync(key => status.Text = Strings.Get(key));
         spin.IsVisible = false;
         status.Text = Strings.Get(trouble ?? "warpReady");
         connect.IsVisible = trouble is null && _controller.Servers.FirstOrDefault(s => s.Server.Id == _controller.OwnWarp?.Id) is { IsActive: false };

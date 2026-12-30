@@ -9,6 +9,7 @@ using static V2Go.Core.Tests.RealCore;
 namespace V2Go.Core.Tests;
 
 /// <summary>WireGuard, WARP and DNS tunnels.</summary>
+[Collection("Backend")] // they change the same address
 public sealed class TunnelLinkTests
 {
     const string Own = "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=", Peer = "xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=";
@@ -210,7 +211,89 @@ public sealed class TunnelLinkTests
         finally { Warp.Address = before; }
     }
 
-    /// <summary>The key pair and the program of the other end, which tools/build-dnstt.sh puts beside the cores with "server".</summary>
+    static (string Own, string Open) CurveKeys()
+    {
+        using var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        return (Convert.ToBase64String(key.ExportECPrivateKey()), Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()));
+    }
+
+    [Fact]
+    public async Task Makes_an_account_for_warp_over_http_directly_or_through_the_database()
+    {
+        var port = CoreProcess.FreePorts(1)[0];
+        using var web = new HttpListener();
+        web.Prefixes.Add($"http://127.0.0.1:{port}/");
+        web.Start();
+        var before = (Warp.Address, UsageCount.Address);
+        (Warp.Address, UsageCount.Address) = ($"http://127.0.0.1:{port}/v0", $"http://127.0.0.1:{port}");
+        var server = CurveKeys().Open;
+        var config = new JsonObject
+        {
+            ["peers"] = new JsonArray(new JsonObject { ["public_key"] = $"-----BEGIN PUBLIC KEY-----\n{server[..64]}\n{server[64..]}\n-----END PUBLIC KEY-----\n" }),
+            ["interface"] = new JsonObject { ["addresses"] = new JsonObject { ["v4"] = "172.16.0.2", ["v6"] = "2606:4700::5" } },
+        }.ToJsonString();
+        List<string> asked = [];
+        var blocked = false;
+        _ = Task.Run(async () =>
+        {
+            while (web.IsListening)
+                try
+                {
+                    var c = await web.GetContextAsync();
+                    var path = c.Request.HttpMethod + " " + c.Request.Url!.AbsolutePath;
+                    var body = JsonNode.Parse(await new StreamReader(c.Request.InputStream).ReadToEndAsync())!;
+                    lock (asked) asked.Add($"{path} {body["key"]} {c.Request.Headers["Authorization"]}");
+                    c.Response.StatusCode = blocked && path.Contains("/v0") ? 503 : 200;
+                    var answer = path switch { "POST /v0/reg" => """{"id":"t.1","token":"secret"}""", "PATCH /v0/reg/t.1" => $$"""{"config":{{config}}}""", _ => $$"""{"state":"ok","config":{{config}}}""" };
+                    c.Response.OutputStream.Write(Encoding.UTF8.GetBytes(answer));
+                    c.Response.Close();
+                }
+                catch (Exception e) when (e is HttpListenerException or ObjectDisposedException) { return; }
+        });
+        try
+        {
+            async Task<Server> MakeAsync(bool direct)
+            {
+                asked.Clear();
+                var s = Again(await Warp.CreateForHttpAsync(null, direct));
+                Assert.True(s is { Protocol: ProxyProtocol.Masque, IsWarp: true, IsSupported: true, Port: 443, Sni: "www.cloudflare.com", LocalAddress: "172.16.0.2, 2606:4700::5" } && s.PublicKey == server);
+                Assert.All(asked, a => Assert.DoesNotContain(s.Secret, a)); // the private key stays here
+                return s;
+            }
+            await MakeAsync(true);
+            Assert.True(asked.Count == 2 && asked[0].StartsWith("POST /v0/reg ") && asked[1].StartsWith("PATCH /v0/reg/t.1 MFkw") && asked[1].EndsWith("Bearer secret"));
+            await MakeAsync(false);
+            Assert.StartsWith("POST /rest/v1/rpc/warp_account MFkw", Assert.Single(asked));
+            blocked = true;
+            await MakeAsync(true);
+            Assert.Equal(2, asked.Count);
+            config = "{}";
+            await Assert.ThrowsAsync<HttpRequestException>(() => Warp.CreateForHttpAsync(null, true));
+        }
+        finally { (Warp.Address, UsageCount.Address) = before; }
+    }
+
+    [Fact]
+    public async Task Runs_warp_over_http_and_tries_every_name()
+    {
+        var (own, open) = (CurveKeys().Own, CurveKeys().Open);
+        var s = Again(One($"masque://{Uri.EscapeDataString(own)}@127.0.0.1:9?publickey={Uri.EscapeDataString(open)}&address=172.16.0.2&sni=a.example.com#W"));
+        Assert.True(s is { Sni: "a.example.com", Port: 9, Name: "W" });
+        Assert.Empty(ShareLink.ParseMany($"masque://{Uri.EscapeDataString(open)}@127.0.0.1:9?publickey={Uri.EscapeDataString(open)}&address=172.16.0.2"));
+        var before = Process.GetProcessesByName("masque").Length;
+        List<string> said = [];
+        var ports = CoreProcess.FreePorts(3);
+        await using (await CoreProcess.StartAsync(Dir, ConfigBuilder.Build(s, new() { SocksPort = ports[0], HttpPort = ports[1] }, ports[2]), ports[1], l => { lock (said) said.Add(l); }))
+        {
+            Assert.Equal(before + 1, Process.GetProcessesByName("masque").Length);
+            for (var i = 0; i < 40 && !said.ToArray().Any(l => l.Contains("refused")); i++) await Task.Delay(100);
+            Assert.Contains(said, l => l.StartsWith("masque: ") && l.Contains("refused"));
+        }
+        Assert.Equal(before, Process.GetProcessesByName("masque").Length);
+        Assert.Null(await Warp.FindAsync(new(Dir), s, "http://93.184.216.34/", null));
+    }
+
+    /// <summary>The key pair and the program of the other end, see tools/build-go.sh.</summary>
     static async Task<(Process Server, Server Client)> FarAsync(int dns, int to)
     {
         var folder = Directory.CreateTempSubdirectory().FullName;

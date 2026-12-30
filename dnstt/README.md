@@ -8,4 +8,4 @@ A small program that carries connections through a DNS tunnel to a [dnstt](https
 - `ssh.go` is a local SOCKS5 server for tunnels that end at an SSH server.
 - `bind_*.go` choose the network card, which keeps the tunnel out of the app's own VPN.
 
-`../tools/build-dnstt.sh` builds it for every system. `go test ./...` also runs a complete tunnel on this computer.
+`../tools/build-go.sh` builds it for every system. `go test ./...` also runs a complete tunnel on this computer.

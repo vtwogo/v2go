@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -145,6 +146,31 @@ public static partial class ShareLink
         if (s.Noise != "") q.Add("fm=" + Uri.EscapeDataString(s.Noise));
         return $"wireguard://{Uri.EscapeDataString(s.Secret)}@{host}:{s.Port}?{string.Join('&', q)}{name}";
     }
+
+    // ---- WARP over HTTP/2 ----
+
+    /// <summary>A link of this app only: masque://key@address:port?publickey=…&amp;address=…&amp;sni=…</summary>
+    static Server ParseMasque(string body)
+    {
+        var p = Split(body);
+        return Masque(new() { Name = p.Name, Address = p.Host, Port = p.Port, Secret = p.User, PublicKey = p.Q("publickey"), LocalAddress = p.Q("address"), Sni = p.Q("sni") });
+    }
+
+    internal static Server Masque(Server s)
+    {
+        try
+        {
+            using var own = ECDsa.Create();
+            own.ImportECPrivateKey(Convert.FromBase64String(s.Secret), out _);
+            using var server = ECDsa.Create();
+            server.ImportSubjectPublicKeyInfo(Convert.FromBase64String(s.PublicKey), out _);
+        }
+        catch (CryptographicException e) { throw new FormatException(e.Message, e); }
+        return s with { Protocol = ProxyProtocol.Masque, Network = "masque", LocalAddress = Addresses(s.LocalAddress), Sni = s.Sni != "" ? s.Sni : Warp.Names[0] };
+    }
+
+    static string MasqueLink(Server s, string host, string name) =>
+        $"masque://{Uri.EscapeDataString(s.Secret)}@{host}:{s.Port}?publickey={Uri.EscapeDataString(s.PublicKey)}&address={Uri.EscapeDataString(s.LocalAddress.Replace(" ", ""))}&sni={Uri.EscapeDataString(s.Sni)}{name}";
 
     // ---- DNS tunnels ----
 

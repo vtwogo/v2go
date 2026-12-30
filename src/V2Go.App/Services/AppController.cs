@@ -31,9 +31,9 @@ public sealed partial class ServerItem(Server server) : ObservableObject
     {
         get
         {
-            var parts = new List<string> { Server.Protocol switch { ProxyProtocol.Vmess => "VMess", ProxyProtocol.Vless => "VLESS", ProxyProtocol.WireGuard => Server.IsWarp ? "WARP" : "WireGuard", ProxyProtocol.Dnstt => "DNSTT", var p => p.ToString() } };
+            var parts = new List<string> { Server.Protocol switch { ProxyProtocol.Vmess => "VMess", ProxyProtocol.Vless => "VLESS", ProxyProtocol.WireGuard => Server.IsWarp ? "WARP" : "WireGuard", ProxyProtocol.Dnstt => "DNSTT", ProxyProtocol.Masque => "WARP", var p => p.ToString() } };
             if (Server.Protocol == ProxyProtocol.Dnstt) { if (Server.Mode != "") parts.Add(Server.Mode switch { "ssh" => "SSH", "socks" => "SOCKS", _ => "Shadowsocks" }); }
-            else if (Server.Protocol is not (ProxyProtocol.Hysteria2 or ProxyProtocol.Shadowsocks or ProxyProtocol.WireGuard)) parts.Add(Server.Network.ToUpperInvariant());
+            else if (Server.Protocol is not (ProxyProtocol.Hysteria2 or ProxyProtocol.Shadowsocks or ProxyProtocol.WireGuard)) parts.Add(Server.Protocol == ProxyProtocol.Masque ? "HTTP/2" : Server.Network.ToUpperInvariant());
             if (Server.Reality) parts.Add("REALITY"); else if (Server.Tls) parts.Add("TLS");
             if (Server.Flow != "") parts.Add("Vision");
             return string.Join(" · ", parts);
@@ -362,29 +362,47 @@ public sealed partial class AppController : ObservableObject
     /// <summary>The config with this device's own free account, or null.</summary>
     public Server? OwnWarp => Data.Servers.Find(s => s.Id == Data.WarpId && s.IsWarp);
 
-    /// <summary>Makes the free account if there is none yet, and looks for the address that works best here. Returns what went wrong, as the key of a text.</summary>
-    /// <param name="found">Called once the account exists.</param>
-    public async Task<string?> GetWarpAsync(Action found)
+    /// <summary>
+    /// Makes the free account if there is none yet, and looks for a way that works on this network: first WireGuard, which is faster, and where that is
+    /// cut off, HTTP/2. Returns what went wrong, as the key of a text.
+    /// </summary>
+    /// <param name="step">Called with the key of a text about what is being done.</param>
+    public async Task<string?> GetWarpAsync(Action<string> step)
     {
-        if (OwnWarp is null)
-        {
-            Server fresh;
-            try { fresh = await Task.Run(() => Warp.CreateAsync(_coreDirectory, IsConnected ? _activeHttpPort : null)); }
-            catch (Exception e) when (e is HttpRequestException or CoreException or IOException or System.ComponentModel.Win32Exception) { return "warpNoAccount"; }
-            Data.WarpId = fresh.Id;
-            await SaveServerAsync(fresh); // at once, so that a second try makes no second account
-        }
         if (IsConnected && Selected?.Server.Id == Data.WarpId) await DisconnectAsync(); // an account has only one connection at a time
-        found();
-        var own = OwnWarp!;
-        (Server Server, int Delay)? best;
-        try { best = await Task.Run(() => Warp.FindAsync(_tester, own, Settings.TestUrl, _bypass)); }
-        catch (Exception e) when (e is CoreException or IOException or System.ComponentModel.Win32Exception) { return "warpNoAnswer"; }
-        if (best is not { } place) return "warpNoAnswer";
-        if (OwnWarp is not { } now) return null; // deleted meanwhile
-        if ((now.Address, now.Port) != (place.Server.Address, place.Server.Port)) await SaveServerAsync(now with { Address = place.Server.Address, Port = place.Server.Port, SourceLink = null });
-        if (Servers.FirstOrDefault(s => s.Server.Id == Data.WarpId) is { } item) (item.Latency, item.Failed) = (place.Delay, false);
-        return null;
+        async Task<Server?> MakeAsync(Func<Task<Server>> make)
+        {
+            step("warpMaking");
+            try
+            {
+                var fresh = await Task.Run(make);
+                if (OwnWarp is { } old) fresh = fresh with { Id = old.Id, Name = old.Name };
+                Data.WarpId = fresh.Id;
+                await SaveServerAsync(fresh); // at once, so that a second try makes no second account
+                return fresh;
+            }
+            catch (Exception e) when (e is HttpRequestException or CoreException or IOException or System.ComponentModel.Win32Exception) { return null; }
+        }
+        async Task<bool> FindAsync(Server own)
+        {
+            step("warpFinding");
+            (Server Server, int Delay)? best;
+            try { best = await Task.Run(() => Warp.FindAsync(_tester, own, Settings.TestUrl, _bypass)); }
+            catch (Exception e) when (e is CoreException or IOException or System.ComponentModel.Win32Exception) { return false; }
+            if (best is not { } place) return false;
+            if (OwnWarp is not { } now) return true; // deleted meanwhile
+            var found = now with { Address = place.Server.Address, Port = place.Server.Port, Sni = place.Server.Sni };
+            if (found != now) await SaveServerAsync(found with { SourceLink = null });
+            if (Servers.FirstOrDefault(s => s.Server.Id == Data.WarpId) is { } item) (item.Latency, item.Failed) = (place.Delay, false);
+            return true;
+        }
+
+        int? port = IsConnected ? _activeHttpPort : null;
+        var own = OwnWarp ?? await MakeAsync(() => Warp.CreateAsync(_coreDirectory, port));
+        if (own is not null && await FindAsync(own)) return null;
+        if (own is { Protocol: ProxyProtocol.Masque }) return "warpNoAnswer";
+        if (await MakeAsync(() => Warp.CreateForHttpAsync(port, direct: own is not null)) is not { } other) return own is null ? "warpNoAccount" : "warpNoAnswer";
+        return await FindAsync(other) ? null : "warpNoAnswer";
     }
 
     // ---- Latency ----
@@ -396,7 +414,7 @@ public sealed partial class AppController : ObservableObject
         var targets = items.Where(i => i.IsSupported).ToDictionary(i => i.Server.Id);
         foreach (var i in targets.Values) { i.IsTesting = true; i.Failed = false; i.Latency = null; }
         // A second connection with the same key would take the answers of the one in use, so that is asked itself.
-        if (IsConnected && Selected is { Server.Protocol: ProxyProtocol.WireGuard } used && targets.Remove(used.Server.Id))
+        if (IsConnected && Selected is { Server.IsAlone: true } used && targets.Remove(used.Server.Id))
         {
             used.Latency = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
             (used.IsTesting, used.Failed) = (false, used.Latency is null);

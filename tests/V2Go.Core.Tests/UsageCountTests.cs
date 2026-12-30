@@ -4,6 +4,7 @@ using V2Go.Core;
 
 namespace V2Go.Core.Tests;
 
+[Collection("Backend")] // they change the same address
 public class UsageCountTests
 {
     [Fact]

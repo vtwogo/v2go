@@ -232,6 +232,15 @@ async Task TourAsync()
         var was = Strings.Language; List<string> bad = [];
         var warp = ShareLink.ParseMany("wireguard://yAnz5TF%2BlXXJte14tji3zlMNq%2Bhd2rYUIgJBgB3fBmk%3D@engage.cloudflareclient.com:2408?publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D&reserved=1,2,3&address=172.16.0.2%2F32#My WARP")[0];
         var dnstt = ShareLink.ParseMany("dnst://t.example.com/dnstt/ssh?pubkey=0000111122223333444455556666777788889999aaaabbbbccccddddeeeeffff&user=me&password=pw&resolver=8.8.8.8#Tunnel")[0];
+        using (var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256))
+        {
+            var http = ShareLink.ParseMany($"masque://{Uri.EscapeDataString(Convert.ToBase64String(key.ExportECPrivateKey()))}@162.159.198.2:443?publickey={Uri.EscapeDataString(Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()))}&address=172.16.0.2#WARP")[0];
+            var one = new ServerForm(http); var asking = W().View.AskAsync(Strings.Get("edit"), one, Strings.Get("save")); await Settle(500);
+            one.NameBox.Text = "Mine";
+            Check("WARP over HTTP/2 can be renamed and keeps its keys", one.Result() is { Name: "Mine", Protocol: ProxyProtocol.Masque } own && own.Secret == http.Secret && own.Id == http.Id && !one.SecretPanel.IsVisible && new ServerItem(http).Subtitle == "WARP · HTTP/2", new ServerItem(http).Subtitle);
+            W().KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); await asking; await Settle(500);
+            Check("and is not offered for other configs", !new ServerForm(warp).Protocol.Items.Contains(ProxyProtocol.Masque));
+        }
         foreach (var l in Strings.Languages.Select(x => x.Code))
             foreach (var s in (Server[])[warp, dnstt])
             {

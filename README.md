@@ -48,7 +48,7 @@ The TV file is 32-bit, because most TVs only run 32-bit apps. It also works on o
 | Transports | TCP, WebSocket, HTTPUpgrade, gRPC, XHTTP, HTTP/2, mKCP, QUIC |
 | Security | TLS, uTLS, REALITY, XTLS Vision, VLESS encryption |
 
-**Free WARP:** in the add menu the app can make an anonymous WARP account for the device, after showing what that means and Cloudflare's terms. The private key stays on the device. It then tries several Cloudflare addresses and takes the first one that also holds for a few seconds, as some networks cut WireGuard off right after it begins. This way of registering is not documented by Cloudflare for other programs and may stop working; existing configs are not affected.
+**Free WARP:** in the add menu the app can make an anonymous WARP account for the device, after showing what that means and Cloudflare's terms. The private key stays on the device. It then tries several Cloudflare addresses and takes the first one that also holds for a few seconds. Many networks cut WireGuard off right after it begins; there the app makes the account anew for WARP's other way, which looks like any HTTPS connection. Where Cloudflare's address for accounts is blocked, a function of the database passes the request on (see [database](database/README.md)). This way of registering is not documented by Cloudflare for other programs and may stop working; existing configs are not affected.
 
 **Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, the extra encryption layer of trojan-go, AmneziaWG with changed packet headers, and DNS tunnels other than dnstt. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; V2Go recognises them and asks for the original link.
 
@@ -79,8 +79,8 @@ You need the .NET 10 SDK. The scripts run on macOS, Linux and Windows (Git Bash)
 ./build-android.sh    # [phone|tv], needs Java 21, the Android SDK and the .NET android workload → dist/V2Go-android-arm64.apk or -tv.apk
 ./run-ios.sh          # shows the look in the iPhone simulator (Xcode 26 and the .NET ios workload); no VPN there yet
 ./build-mac.sh        # on macOS, [arm64|x64] → dist/V2Go.app
-tools/build-dnstt.sh darwin arm64 CORE_DIR/dnstt && tools/build-dnstt.sh darwin arm64 CORE_DIR/dnstt-server server # the DNS tunnel, and its other end for the tests
-(cd dnstt && go test .)
+for p in dnstt masque; do tools/build-go.sh $p darwin arm64 CORE_DIR/$p; done; tools/build-go.sh dnstt/server darwin arm64 CORE_DIR/dnstt-server # the helpers, and the other end of dnstt for the tests
+(cd dnstt && go test .) && (cd masque && go test .)
 CORE_DIR=/folder/with/v2ray/xray/and/dat/files dotnet test tests/V2Go.Core.Tests
 dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens every page, connects, checks the proxy, writes pictures
 ```
@@ -92,6 +92,7 @@ dotnet build tests/V2Go.App.Smoke && V2Go.App.Smoke PICTURES CORE_DIR # opens ev
 | --- | --- |
 | `src/V2Go.Core` | Reading links, building configs, running the cores, ping and subscriptions. Independent of the system |
 | `dnstt` | The DNS tunnel, a small Go program that runs next to the core ([details](dnstt/README.md)) |
+| `masque` | WARP over HTTP/2, another one ([details](masque/README.md)) |
 | `src/V2Go.App` | The app (Avalonia). The parts for each system are in `Platform` |
 | `src/V2Go.App/Languages` | The texts. A new language needs a file here, a line in `Strings.Languages` and a column in `src/V2Go.Core/countries.txt` |
 | `website` | The landing page, with no build step. Download links and the GitHub address are at the top of `main.js`. A push to `main` publishes it on GitHub Pages, with the support address from the `SUPPORT` secret |

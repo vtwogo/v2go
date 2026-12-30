@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace V2Go.Core;
 
-public enum ProxyProtocol { Vmess, Vless, Trojan, Shadowsocks, Hysteria2, WireGuard, Dnstt }
+public enum ProxyProtocol { Vmess, Vless, Trojan, Shadowsocks, Hysteria2, WireGuard, Dnstt, Masque }
 
 /// <summary>Features that appear in share links but that neither bundled core can run. The first three were unsupported in 1.0 and remain so old data files load.</summary>
 public enum UnsupportedFeature { None, Reality, XtlsFlow, Transport, VlessEncryption, ShadowsocksPlugin, ShadowsocksMethod, HysteriaObfs, WireGuardObfs, DnsTunnel, Locked }
@@ -16,7 +16,7 @@ public sealed record Server
     public ProxyProtocol Protocol { get; init; }
     public string Address { get; init; } = "";
     public int Port { get; init; } = 443;
-    /// <summary>UUID for VMess/VLESS, the own private key for WireGuard, password for everything else.</summary>
+    /// <summary>UUID for VMess/VLESS, the own private key for WireGuard and for WARP over HTTP/2, password for everything else.</summary>
     public string Secret { get; init; } = "";
     public string Method { get; init; } = "";
     public string Network { get; init; } = "tcp";
@@ -47,7 +47,7 @@ public sealed record Server
     public string ObfsPassword { get; init; } = "";
     /// <summary>SHA-256 of the only certificate to accept from a Hysteria2 server, as 64 hex digits, or empty.</summary>
     public string PinSha256 { get; init; } = "";
-    /// <summary>Of the server: base64 for WireGuard, hex for a DNS tunnel.</summary>
+    /// <summary>Of the server: base64 for WireGuard and WARP, hex for a DNS tunnel.</summary>
     public string PublicKey { get; init; } = "";
     public string PreSharedKey { get; init; } = "";
     /// <summary>The own addresses inside a WireGuard network.</summary>
@@ -68,7 +68,9 @@ public sealed record Server
     public string? SourceLink { get; init; }
 
     [JsonIgnore] public bool Reality => RealityKey != "";
-    [JsonIgnore] public bool IsWarp => Protocol == ProxyProtocol.WireGuard && PublicKey == ShareLink.WarpKey;
+    [JsonIgnore] public bool IsWarp => Protocol == ProxyProtocol.Masque || Protocol == ProxyProtocol.WireGuard && PublicKey == ShareLink.WarpKey;
+    /// <summary>The server gives all its answers to the connection opened last with the same key.</summary>
+    [JsonIgnore] public bool IsAlone => Protocol is ProxyProtocol.WireGuard or ProxyProtocol.Masque;
     [JsonIgnore] public bool IsSupported => Unsupported == UnsupportedFeature.None;
 }
 
