@@ -2,7 +2,7 @@
 
 Website: **https://vtwogo.github.io/v2go/**
 
-A simple V2Ray and Xray client for Windows, macOS, Android and Android TV. One dark look on every device, country flags, and two cores: [v2fly/v2ray-core](https://github.com/v2fly/v2ray-core) 5.53.0, with [Xray](https://github.com/XTLS/Xray-core) 26.12.22 used automatically for REALITY and the other features v2fly does not have.
+A best simple V2Ray for Windows, Xray for Windows, macOS, Android and Android TV. One dark look on every device, country flags, and two cores: [v2fly/v2ray-core](https://github.com/v2fly/v2ray-core) 5.53.0, with [Xray](https://github.com/XTLS/Xray-core) 26.12.22 used automatically for REALITY and the other features v2fly does not have. 
 
 ## Download
 
