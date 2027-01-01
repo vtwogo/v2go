@@ -120,6 +120,30 @@ public sealed class CoreTrafficTests : IDisposable
             Assert.Equal(["dead"], results.Where(r => r.Value is null).Select(r => r.Key));
             Assert.Equal(kinds.Length + 1, results.Count);
 
+            // The same through another tunnel. All but those that can't must arrive, and nothing may find a way past it.
+            var way = CoreProcess.FreePorts(4);
+            CoreConfig Carrier() => new($$$"""{"inbounds":[{"listen":"127.0.0.1","port":{{{way[0]}}},"protocol":"socks","settings":{"udp":true}}],"outbounds":[{"protocol":"freedom","settings":{"firewall":[{"action":"allow"}]}}]}""", Engine.Xray);
+            var inside = new ConcurrentDictionary<string, int?>();
+            async Task InsideAsync(IEnumerable<Server> servers) { inside.Clear(); await new LatencyTester(Dir).TestAsync(servers, _url, (s, ms) => inside[s.Name] = ms, null, way[0]); }
+            // Hysteria2 runs in Xray there, which takes a certificate of one's own only by its fingerprint.
+            var pem = string.Join('\n', pairs[^1].Inbound["streamSettings"]!["tlsSettings"]!["certificates"]![0]!["certificate"]!.AsArray().Select(l => l!.ToString()));
+            using var cert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(pem);
+            var pinned = pairs[^1].Client with { Id = "pinned", Name = "pinned", AllowInsecure = false, PinSha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(cert.RawData)), SourceLink = null };
+            List<Server> both = [.. pairs.Select(p => p.Client), pinned];
+            await using (await CoreProcess.StartAsync(Dir, Carrier(), way[0])) await InsideAsync(both);
+            Assert.Equal(["hysteria2", "vless-kcp"], inside.Where(r => r.Value is null).Select(r => r.Key).Order());
+            await InsideAsync(both);
+            Assert.All(inside, r => Assert.Null(r.Value));
+            foreach (var client in (Server[])[pairs[0].Client, pairs[2].Client])
+            {
+                var settings = new AppSettings { SocksPort = way[1], HttpPort = way[2], ProxyRules = "127.0.0.1", Mux = true };
+                await using var core = await CoreProcess.StartAsync(Dir, ConfigBuilder.Build(client, settings, way[3], inside: way[0]), way[2]);
+                Assert.Null(await LatencyTester.MeasureAsync(way[2], _url, TimeSpan.FromSeconds(4)));
+                await using var first = await CoreProcess.StartAsync(Dir, Carrier(), way[0]);
+                using var http = new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy("127.0.0.1", way[2]) });
+                Assert.Equal(50_000, (await http.GetByteArrayAsync(_url)).Length);
+            }
+
             // Full client config, once per config format. "private" is routed directly, so send loopback through the proxy explicitly to see counters move.
             foreach (var client in (Server[])[pairs[0].Client, pairs[2].Client])
             {

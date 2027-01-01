@@ -9,38 +9,43 @@ public sealed class LatencyTester(string coreDirectory, Action<Process>? onStart
     static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
 
     /// <summary>A DNS tunnel needs many questions and answers before the first byte arrives.</summary>
-    public static TimeSpan TimeoutFor(Server s) => s.Protocol == ProxyProtocol.Dnstt ? TimeSpan.FromSeconds(25) : Timeout;
+    public static TimeSpan TimeoutFor(Server s, bool inside = false) => s.Protocol == ProxyProtocol.Dnstt ? TimeSpan.FromSeconds(25) : inside ? TimeSpan.FromSeconds(12) : Timeout;
 
     /// <param name="report">Called once per server with its delay in milliseconds, or null if it failed.</param>
-    public async Task TestAsync(IEnumerable<Server> servers, string url, Action<Server, int?> report, TunnelBypass? bypass = null, CancellationToken ct = default)
+    public async Task TestAsync(IEnumerable<Server> servers, string url, Action<Server, int?> report, TunnelBypass? bypass = null, int? inside = null, CancellationToken ct = default)
     {
         var all = servers.Where(s => s.IsSupported).ToList();
+        if (inside is not null)
+        {
+            foreach (var s in all.Where(s => !ConfigBuilder.CanGoInside(s))) report(s, null);
+            all.RemoveAll(s => !ConfigBuilder.CanGoInside(s));
+        }
         // Names are looked up through the server itself, so every WireGuard needs a core of its own.
-        await Parallel.ForEachAsync(all.Where(s => s.Protocol == ProxyProtocol.WireGuard), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, async (s, stop) => await TestChunkAsync([await Tunnel.LocateAsync(s, stop)], url, (_, ms) => report(s, ms), bypass, stop));
-        foreach (var group in all.Where(s => s.Protocol != ProxyProtocol.WireGuard).GroupBy(s => (ConfigBuilder.EngineFor(s), s.Protocol == ProxyProtocol.Dnstt)))
+        await Parallel.ForEachAsync(all.Where(s => s.Protocol == ProxyProtocol.WireGuard), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, async (s, stop) => await TestChunkAsync([await Tunnel.LocateAsync(s, stop)], url, (_, ms) => report(s, ms), bypass, null, stop));
+        foreach (var group in all.Where(s => s.Protocol != ProxyProtocol.WireGuard).GroupBy(s => (ConfigBuilder.EngineFor(s, inside is not null), s.Protocol == ProxyProtocol.Dnstt)))
             foreach (var chunk in group.Chunk(group.Key.Item2 ? 5 : 40)) // DNS servers take only so many questions at once
-                await TestChunkAsync(chunk, url, report, bypass, ct);
+                await TestChunkAsync(chunk, url, report, bypass, inside, ct);
     }
 
-    async Task TestChunkAsync(Server[] servers, string url, Action<Server, int?> report, TunnelBypass? bypass, CancellationToken ct)
+    async Task TestChunkAsync(Server[] servers, string url, Action<Server, int?> report, TunnelBypass? bypass, int? inside, CancellationToken ct)
     {
         var ports = CoreProcess.FreePorts(servers.Length);
         CoreProcess core;
         try
         {
-            core = await CoreProcess.StartAsync(coreDirectory, ConfigBuilder.BuildForLatency([.. servers.Zip(ports)], bypass), ports[^1], null, onStarted, ct: ct);
+            core = await CoreProcess.StartAsync(coreDirectory, ConfigBuilder.BuildForLatency([.. servers.Zip(ports)], bypass, inside), ports[^1], null, onStarted, ct: ct);
         }
         catch (CoreException) when (servers.Length > 1)
         {
             // One malformed server makes the core reject the whole config; halve the list until it is isolated.
-            await TestChunkAsync(servers[..(servers.Length / 2)], url, report, bypass, ct);
-            await TestChunkAsync(servers[(servers.Length / 2)..], url, report, bypass, ct);
+            await TestChunkAsync(servers[..(servers.Length / 2)], url, report, bypass, inside, ct);
+            await TestChunkAsync(servers[(servers.Length / 2)..], url, report, bypass, inside, ct);
             return;
         }
         catch (CoreException) { report(servers[0], null); return; }
 
         await using (core)
-            await Task.WhenAll(servers.Zip(ports, async (server, port) => report(server, await MeasureAsync(port, url, TimeoutFor(server), ct))));
+            await Task.WhenAll(servers.Zip(ports, async (server, port) => report(server, await MeasureAsync(port, url, TimeoutFor(server, inside is not null), ct))));
     }
 
     /// <summary>

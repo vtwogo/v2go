@@ -75,6 +75,7 @@
                             <DockPanel><PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,10,0" VerticalAlignment="Top" Data="{StaticResource ErrorCircleFilled}" Foreground="{DynamicResource Caution}" /><TextBlock Text="{s:T fullTunnelOff}" FontSize="12.5" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource Caution}" /></DockPanel>
                         </Border>
                     </Panel>
+                    <s:SettingRow x:Name="InsideRow" Icon="{StaticResource Globe}" Title="{s:T insideWarp}" Hint="{s:T insideWarpHint}"><s:Switch x:Name="InsideSwitch" IsChecked="{Binding Settings.InsideWarp}" Click="InsideChanged" AutomationProperties.Name="{s:T insideWarp}" /></s:SettingRow>
                     <!-- The tunnel carries everything, so there is no proxy to set -->
                     <s:SettingRow x:Name="ProxyRow" Icon="{StaticResource Globe}" Title="{s:T systemProxy}" Hint="{s:T systemProxyHint}" IsVisible="{Binding !#TunnelSwitch.IsChecked}"><s:Switch IsChecked="{Binding Settings.SetSystemProxy}" AutomationProperties.Name="{s:T systemProxy}" /></s:SettingRow>
                     <s:SettingRow x:Name="TelegramRow" Classes="stacked" Icon="{StaticResource Send}" Title="{s:T telegram}" Hint="{s:T telegramHint}"><Button Classes="round pill" Content="{s:T telegramConnect}" Click="ConnectTelegram" /></s:SettingRow>

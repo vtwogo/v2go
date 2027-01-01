@@ -36,16 +36,28 @@ public static class ConfigBuilder
         s.Reality || s.Flow != "" || s.Encryption != "" || s.Network == "xhttp" ? Engine.Xray
         : s is { Tls: true, AllowInsecure: true } && s.Network != "httpupgrade" ? Engine.V2rayV4 : Engine.V2rayV5;
 
+    /// <summary>The same for a server that is reached through WARP. v2ray's Hysteria2 always goes its own way, past any other outbound.</summary>
+    public static Engine EngineFor(Server s, bool inside) => inside && s.Protocol == ProxyProtocol.Hysteria2 ? Engine.Xray : EngineFor(s);
+
+    /// <summary>Whether a server can be reached through WARP. The others would go past it without a word, or not work at all.</summary>
+    public static bool CanGoInside(Server s) => s.IsSupported && !IsRelayed(s) && !s.IsAlone && s.Network is not ("kcp" or "quic")
+        && !(s.Protocol == ProxyProtocol.Hysteria2 && s.AllowInsecure && s.PinSha256 == "");
+
     static readonly bool NoV2ray = OperatingSystem.IsAndroid() && Environment.SystemPageSize > 4096;
 
     /// <param name="bypass">Set while the full tunnel is on.</param>
     /// <param name="shared">Local ports for what comes from other devices, see <see cref="LanShare"/>.</param>
-    public static CoreConfig Build(Server server, AppSettings settings, int apiPort, TunnelBypass? bypass = null, (int Http, int Socks)? shared = null)
+    /// <param name="inside">Local SOCKS port of WARP, if the server is to be reached through it, see <see cref="BuildCarrier"/>.</param>
+    public static CoreConfig Build(Server server, AppSettings settings, int apiPort, TunnelBypass? bypass = null, (int Http, int Socks)? shared = null, int? inside = null)
     {
-        var engine = EngineFor(server);
+        if (inside is not null && !CanGoInside(server)) throw new NotSupportedException("This server can't be reached through WARP.");
+        var engine = EngineFor(server, inside is not null);
         List<RelayTarget> relays = [];
-        if (bypass?.Server is { } ip) server = At(server, ip);
-        server = ThroughRelay(server, relays, bypass);
+        if (inside is null)
+        {
+            if (bypass?.Server is { } ip) server = At(server, ip); // otherwise WARP finds the address, out of reach of the own network
+            server = ThroughRelay(server, relays, bypass);
+        }
         var v4 = engine != Engine.V2rayV5;
         const string listen = "127.0.0.1";
         JsonObject Sniffing() => new() { ["enabled"] = true, ["destOverride"] = new JsonArray("http", "tls") };
@@ -62,11 +74,13 @@ public static class ConfigBuilder
         }
         JsonArray outbounds =
         [
-            Outbound(server, "proxy", settings.Mux),
+            Outbound(server, "proxy", settings.Mux, inside is not null),
             new JsonObject { ["protocol"] = "freedom", ["tag"] = "direct" },
             new JsonObject { ["protocol"] = "blackhole", ["tag"] = "block" },
         ];
-        if (bypass is { Interface: not "" }) foreach (var o in outbounds.Skip(IsRelayed(server) ? 1 : 0).Take(IsRelayed(server) ? 1 : 2)) GoPast(o!.AsObject(), engine, bypass); // a relay on this computer goes past by itself
+        var local = IsRelayed(server) || inside is not null;
+        if (inside is { } warp) GoInside(outbounds, 1, engine, warp);
+        if (bypass is { Interface: not "" }) foreach (var o in outbounds.Skip(local ? 1 : 0).Take(local ? 1 : 2)) GoPast(o!.AsObject(), engine, bypass); // a relay on this computer goes past by itself
         var resolveIps = DirectSites.IsKnown(settings.DirectCountry);
         var dns = settings.Dns.Trim() is { Length: > 0 } d ? d : "1.1.1.1"; // an IP, or a URL such as https://1.1.1.1/dns-query
         var root = Root(v4, "warning", inbounds, outbounds, Rules(settings, server.Protocol == ProxyProtocol.Dnstt), resolveIps);
@@ -97,9 +111,9 @@ public static class ConfigBuilder
 
     /// <summary>One HTTP inbound per server, each wired to its own outbound, so a single core process can test a whole list.</summary>
     /// <remarks>All servers must agree on <see cref="EngineFor"/>.</remarks>
-    public static CoreConfig BuildForLatency(IReadOnlyList<(Server Server, int Port)> targets, TunnelBypass? bypass = null)
+    public static CoreConfig BuildForLatency(IReadOnlyList<(Server Server, int Port)> targets, TunnelBypass? bypass = null, int? inside = null)
     {
-        var engine = EngineFor(targets[0].Server);
+        var engine = EngineFor(targets[0].Server, inside is not null);
         var v4 = engine != Engine.V2rayV5;
         JsonArray inbounds = [], outbounds = [];
         List<Rule> rules = [];
@@ -107,11 +121,12 @@ public static class ConfigBuilder
         for (var i = 0; i < targets.Count; i++)
         {
             inbounds.Add(Inbound("http", $"in-{i}", "127.0.0.1", targets[i].Port, []));
-            var outbound = Outbound(ThroughRelay(targets[i].Server, relays, bypass), $"out-{i}", false);
-            if (bypass is { Interface: not "" } && !IsRelayed(targets[i].Server)) GoPast(outbound, engine, bypass);
+            var outbound = Outbound(inside is null ? ThroughRelay(targets[i].Server, relays, bypass) : targets[i].Server, $"out-{i}", false, inside is not null);
+            if (inside is null && bypass is { Interface: not "" } && !IsRelayed(targets[i].Server)) GoPast(outbound, engine, bypass);
             outbounds.Add(outbound);
             rules.Add(new($"out-{i}") { Inbound = $"in-{i}" });
         }
+        if (inside is { } warp) GoInside(outbounds, targets.Count, engine, warp);
         var root = Root(v4, "error", inbounds, outbounds, rules, false);
         // The other end of WireGuard takes addresses only, so names are looked up here, through the first server: the only one, see LatencyTester.
         if (targets[0].Server.Protocol == ProxyProtocol.WireGuard) root["dns"] = new JsonObject { ["servers"] = new JsonArray("1.1.1.1", "8.8.8.8") };
@@ -157,6 +172,33 @@ public static class ConfigBuilder
             Address = ip.ToString(), Sni = s.Reality || !s.Tls && s.Protocol != ProxyProtocol.Hysteria2 ? s.Sni : ServerName(s),
             Host = s.Host != "" || !asksHost ? s.Host : s.Sni != "" ? s.Sni : s.Address,
         };
+    }
+
+    /// <summary>WARP by itself, as local ports that a second core uses to reach its server.</summary>
+    public static CoreConfig BuildCarrier(Server warp, int socksPort, int httpPort, TunnelBypass? bypass)
+    {
+        List<RelayTarget> relays = [];
+        if (bypass?.Server is { } ip) warp = At(warp, ip);
+        var outbound = Outbound(ThroughRelay(warp, relays, bypass), "proxy", false);
+        if (bypass is { Interface: not "" } && !IsRelayed(warp)) GoPast(outbound, Engine.Xray, bypass);
+        JsonArray inbounds = [Inbound("socks", "socks-in", "127.0.0.1", socksPort, new() { ["udp"] = true, ["ip"] = "127.0.0.1" }), Inbound("http", "http-in", "127.0.0.1", httpPort, [])];
+        var root = Root(true, "warning", inbounds, [outbound], [], false);
+        root["dns"] = new JsonObject { ["servers"] = new JsonArray("1.1.1.1", "8.8.8.8") };
+        return Finish(root, Engine.Xray, relays);
+    }
+
+    /// <summary>Leads the first outbounds through WARP on a local port. Without it they fail; nothing goes out another way.</summary>
+    static void GoInside(JsonArray outbounds, int count, Engine engine, int port)
+    {
+        foreach (var o in outbounds.Take(count).Select(o => o!.AsObject()))
+            if (engine == Engine.Xray)
+            {
+                if (o["streamSettings"] is not JsonObject stream) o["streamSettings"] = stream = [];
+                stream["sockopt"] = new JsonObject { ["dialerProxy"] = "inside" };
+            }
+            else o["proxySettings"] = new JsonObject { ["tag"] = "inside", ["transportLayer"] = true };
+        var target = new JsonObject { ["address"] = "127.0.0.1", ["port"] = port };
+        outbounds.Add(new JsonObject { ["protocol"] = "socks", ["tag"] = "inside", ["settings"] = engine == Engine.V2rayV4 ? new JsonObject { ["servers"] = new JsonArray(target) } : target });
     }
 
     /// <summary>Makes an outbound use the real network card instead of the tunnel.</summary>
@@ -330,7 +372,7 @@ public static class ConfigBuilder
         };
     }
 
-    static JsonObject Outbound(Server s, string tag, bool mux)
+    static JsonObject Outbound(Server s, string tag, bool mux, bool inside = false)
     {
         if (!s.IsSupported) throw new NotSupportedException(s.Unsupported.ToString());
         if (IsStream(s)) return new() { ["protocol"] = "socks", ["tag"] = tag, ["settings"] = new JsonObject { ["address"] = s.Address, ["port"] = s.Port } };
@@ -342,7 +384,7 @@ public static class ConfigBuilder
             return new() { ["protocol"] = "socks", ["tag"] = tag, ["settings"] = local };
         }
         if (s.Protocol == ProxyProtocol.WireGuard) return WireGuard(s, tag);
-        var outbound = EngineFor(s) switch { Engine.Xray => OutboundXray(s, tag), Engine.V2rayV4 => OutboundV4(s, tag), _ => OutboundV5(s, tag) };
+        var outbound = EngineFor(s, inside) switch { Engine.Xray => OutboundXray(s, tag), Engine.V2rayV4 => OutboundV4(s, tag), _ => OutboundV5(s, tag) };
         // Multiplexing on top of QUIC-based or already multiplexed transports only adds overhead, and Vision rules it out.
         if (mux && s.Flow == "" && s.Network is "tcp" or "ws" or "httpupgrade" && !s.Method.StartsWith("2022-", StringComparison.Ordinal))
             outbound["mux"] = new JsonObject { ["enabled"] = true, ["concurrency"] = 8 };

@@ -86,6 +86,10 @@ public sealed partial class AppController : ObservableObject
     ITunnel? _tunnel;
     /// <summary>Set while the full tunnel is on.</summary>
     TunnelBypass? _bypass;
+
+    /// <summary>WARP, when it carries the connection to another server.</summary>
+    sealed record Carrier(CoreProcess Core, string ServerId, int Socks, int Http);
+    Carrier? _carrier;
     int _networkChange;
     int _settingsChange;
     string _connectedWith = "";
@@ -269,12 +273,12 @@ public sealed partial class AppController : ObservableObject
         RefreshServers();
         if (i < 0 && !IsConnected && Servers.First(s => s.Server.Id == server.Id) is { IsSupported: true } added) MarkSelected(added);
         Save();
-        if (IsConnected && Selected?.Server.Id == server.Id) await ReconnectAsync();
+        if (IsConnected && (Selected?.Server.Id == server.Id || _carrier?.ServerId == server.Id)) await ReconnectAsync();
     }
 
     public async Task DeleteAsync(ServerItem item)
     {
-        if (item == Selected) await DisconnectAsync();
+        if (item == Selected || _carrier?.ServerId == item.Server.Id) await DisconnectAsync();
         Data.Servers.RemoveAll(s => s.Id == item.Server.Id);
         RefreshServers();
         Save();
@@ -369,7 +373,7 @@ public sealed partial class AppController : ObservableObject
     /// <param name="step">Called with the key of a text about what is being done.</param>
     public async Task<string?> GetWarpAsync(Action<string> step)
     {
-        if (IsConnected && Selected?.Server.Id == Data.WarpId) await DisconnectAsync(); // an account has only one connection at a time
+        if (IsConnected && (Selected?.Server.Id == Data.WarpId || _carrier?.ServerId == Data.WarpId)) await DisconnectAsync(); // an account has only one connection at a time
         async Task<Server?> MakeAsync(Func<Task<Server>> make)
         {
             step("warpMaking");
@@ -419,13 +423,31 @@ public sealed partial class AppController : ObservableObject
             used.Latency = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl));
             (used.IsTesting, used.Failed) = (false, used.Latency is null);
         }
+        void Report(Server s, int? ms) => Ui.Post(() => { var i = targets[s.Id]; i.IsTesting = false; i.Latency = ms; i.Failed = ms is null; });
+        if (_carrier is { } warp && targets.TryGetValue(warp.ServerId, out var own))
+        {
+            targets.Remove(warp.ServerId);
+            own.Latency = await Task.Run(() => LatencyTester.MeasureAsync(warp.Http, Settings.TestUrl));
+            (own.IsTesting, own.Failed) = (false, own.Latency is null);
+        }
+        Carrier? passing = null; // only for this test
         try
         {
-            await Task.Run(() => _tester.TestAsync(targets.Values.Select(i => i.Server).ToList(), Settings.TestUrl,
-                (s, ms) => Ui.Post(() => { var i = targets[s.Id]; i.IsTesting = false; i.Latency = ms; i.Failed = ms is null; }), _bypass, cts.Token));
+            List<Server> through = Settings.InsideWarp && AnyWarp is not null ? [.. targets.Values.Select(i => i.Server).Where(s => !s.IsWarp)] : [];
+            var rest = targets.Values.Select(i => i.Server).Except(through).ToList();
+            await Task.Run(async () =>
+            {
+                await _tester.TestAsync(rest, Settings.TestUrl, Report, _bypass, null, cts.Token);
+                if (through.Count == 0) return;
+                // The others as they would be used. While WARP itself is the connection, its own port leads through it.
+                int? port = _carrier?.Socks ?? (IsConnected && Selected is { Server.IsWarp: true } ? Settings.SocksPort : null);
+                if (port is null) passing = await StartCarrierAsync(AnyWarp!, _bypass);
+                await _tester.TestAsync(through, Settings.TestUrl, Report, _bypass, port ?? passing!.Socks, cts.Token);
+            });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is CoreException or IOException or System.ComponentModel.Win32Exception) { Notify(Strings.Get("ping"), e.Message, true); }
+        if (passing is not null) await passing.Core.DisposeAsync();
         await Ui.DrainAsync(); // let queued results land first
         if (_testing == cts) foreach (var i in targets.Values) i.IsTesting = false;
     }
@@ -510,17 +532,27 @@ public sealed partial class AppController : ObservableObject
             await FindPortsAsync();
             _connectedWith = ConnectionSettings();
 
-            if (Platform.TunnelOnly || Settings.FullTunnel) _bypass = await FindBypassAsync(Selected.Server);
+            var carrier = CarrierFor(Selected.Server);
+            if (Platform.TunnelOnly || Settings.FullTunnel) _bypass = await FindBypassAsync(carrier ?? Selected.Server);
             // Not on the window's thread, which is busy with the animation.
-            var (server, bypass) = (await Tunnel.LocateAsync(Selected.Server), _bypass);
+            var (server, bypass) = (Selected.Server, _bypass);
             var (core, apiPort, engine) = await Task.Run(async () =>
             {
+                if (carrier is not null) _carrier = await StartCarrierAsync(carrier, bypass);
+                else server = await Tunnel.LocateAsync(server);
                 var free = CoreProcess.FreePorts(3);
                 var api = free[0];
                 _guestPorts = (free[1], free[2]);
-                var config = ConfigBuilder.Build(server, Settings, api, bypass, _guestPorts);
+                var config = ConfigBuilder.Build(server, Settings, api, bypass, _guestPorts, _carrier?.Socks);
                 return (await CoreProcess.StartAsync(_coreDirectory, config, Settings.HttpPort, _pendingLogs.Enqueue, ChildProcessJob.Add), api, config.Engine);
             });
+            if (_carrier is { } first)
+                first.Core.Crashed += message => Ui.Post(async () =>
+                {
+                    if (_carrier != first) return;
+                    await DisconnectAsync();
+                    Notify(Strings.Get("crashed"), message, true);
+                });
             _core = core;
             core.Crashed += message => Ui.Post(async () =>
             {
@@ -572,6 +604,24 @@ public sealed partial class AppController : ObservableObject
         (Settings.HttpPort, Settings.SocksPort) = (newHttp, newSocks);
         Save();
         if (!Platform.TunnelOnly) Notify(Strings.Get("portsMoved"), Strings.Get("portsMovedHint", newHttp, newSocks));
+    }
+
+    /// <summary>The WARP that other configs are reached through: the own one, or else any.</summary>
+    public Server? AnyWarp => OwnWarp ?? Data.Servers.Find(s => s.IsWarp && s.IsSupported);
+
+    /// <summary>The WARP to reach this server through, or null if it is not wanted. If it is wanted and can't be done, this fails, so that nothing goes out directly unnoticed.</summary>
+    Server? CarrierFor(Server server)
+    {
+        if (!Settings.InsideWarp || server.IsWarp) return null;
+        var warp = AnyWarp ?? throw new CoreException(Strings.Get("insideNoWarp"));
+        return ConfigBuilder.CanGoInside(server) ? warp : throw new CoreException(Strings.Get("insideCant"));
+    }
+
+    async Task<Carrier> StartCarrierAsync(Server warp, TunnelBypass? bypass)
+    {
+        var ports = CoreProcess.FreePorts(2);
+        var config = ConfigBuilder.BuildCarrier(await Tunnel.LocateAsync(warp), ports[0], ports[1], bypass);
+        return new(await CoreProcess.StartAsync(_coreDirectory, config, ports[1], _pendingLogs.Enqueue, ChildProcessJob.Add), warp.Id, ports[0], ports[1]);
     }
 
     /// <summary>Finds the way past the full tunnel before it is there.</summary>
@@ -627,8 +677,8 @@ public sealed partial class AppController : ObservableObject
         int? ms;
         try
         {
-            ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl, LatencyTester.TimeoutFor(item.Server)));
-            if (ms is null && again && !IsTrouble && _core == core) ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl, LatencyTester.TimeoutFor(item.Server)));
+            ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl, LatencyTester.TimeoutFor(item.Server, _carrier is not null)));
+            if (ms is null && again && !IsTrouble && _core == core) ms = await Task.Run(() => LatencyTester.MeasureAsync(_activeHttpPort, Settings.TestUrl, LatencyTester.TimeoutFor(item.Server, _carrier is not null)));
         }
         finally { _asking = false; }
         _askedAt = DateTime.UtcNow;
@@ -643,13 +693,13 @@ public sealed partial class AppController : ObservableObject
     {
         item.Failed = IsTrouble = !answers;
         StatusText = Strings.Get(answers ? "connected" : "noResponse");
-        Shield = ShieldFor(answers && _tunnel is not null, Settings.DirectCountry);
+        Shield = ShieldFor(answers && _tunnel is not null, Settings.DirectCountry, item.Server.IsWarp);
         if (!answers) _nextCount = DateTime.MaxValue;
         else if (_nextCount == DateTime.MaxValue) _nextCount = default;
     }
 
     /// <summary>Without the full tunnel other apps show the real address, and so do sites that are opened directly.</summary>
-    public static string ShieldFor(bool everything, string directCountry) => !everything ? ""
+    public static string ShieldFor(bool everything, string directCountry, bool warp = false) => !everything ? "" : warp ? Strings.Get("ipWarp") // its addresses count as the own country
         : DirectSites.Countries.FirstOrDefault(c => c.Code == directCountry).Names is { } names ? Strings.Get("ipHiddenExcept", names[Strings.Language]) : Strings.Get("ipHidden");
 
     /// <summary>Once a day while a server answers; after a failure again in an hour.</summary>
@@ -703,11 +753,12 @@ public sealed partial class AppController : ObservableObject
         var tunnel = _tunnel;
         (_tunnel, _bypass) = (null, null);
         if (tunnel is not null) await tunnel.DisposeAsync();
-        var core = _core;
-        _core = null;
+        var (core, carrier) = (_core, _carrier);
+        (_core, _carrier) = (null, null);
         _stats?.Dispose();
         _stats = null;
         if (core is not null) await core.DisposeAsync();
+        if (carrier is not null) await carrier.Core.DisposeAsync();
         ResetTraffic();
         IsTrouble = false;
         Shield = "";

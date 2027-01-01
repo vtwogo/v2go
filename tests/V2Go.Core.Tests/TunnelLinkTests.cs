@@ -172,6 +172,39 @@ public sealed class TunnelLinkTests
     }
 
     [Fact]
+    public async Task Reaches_a_server_through_warp()
+    {
+        var ports = CoreProcess.FreePorts(10);
+        using var web = Web(ports[0]);
+        async Task<(string Own, string Peer)> Keys()
+        {
+            var lines = (await RunAsync(Xray, ["wg"])).Split('\n').Select(l => l.Split(": ")).Where(l => l.Length == 2).Select(l => l[1].Trim()).ToArray();
+            return (lines[0], lines[1]);
+        }
+        var (server, client) = (await Keys(), await Keys());
+        const string id = "b831381d-6324-4d53-ad4f-8cda48b30811", allow = "\"firewall\":[{\"action\":\"allow\"}]";
+        // WARP leads everything to the server of the config, and that to the page of this test.
+        await using var warp = await CoreProcess.StartAsync(Dir, new($$$"""
+            {"inbounds":[{"listen":"127.0.0.1","port":{{{ports[1]}}},"protocol":"wireguard","settings":{"secretKey":"{{{server.Own}}}","mtu":1280,"peers":[{"publicKey":"{{{client.Peer}}}","allowedIPs":["0.0.0.0/0"]}]}},
+            {"listen":"127.0.0.1","port":{{{ports[2]}}},"protocol":"socks"}],"outbounds":[{"protocol":"freedom","settings":{"redirect":"127.0.0.1:{{{ports[3]}}}",{{{allow}}}}}]}
+            """, Engine.Xray), ports[2]);
+        await using var far = await CoreProcess.StartAsync(Dir, new($$$"""
+            {"inbounds":[{"listen":"127.0.0.1","port":{{{ports[3]}}},"protocol":"vless","settings":{"clients":[{"id":"{{{id}}}"}],"decryption":"none"}}],"outbounds":[{"protocol":"freedom","settings":{"redirect":"127.0.0.1:{{{ports[0]}}}",{{{allow}}}}}]}
+            """, Engine.Xray), ports[3]);
+        var carrier = One($"wireguard://{Uri.EscapeDataString(client.Own)}@127.0.0.1:{ports[1]}?publickey={Uri.EscapeDataString(server.Peer)}");
+        var config = One($"vless://{id}@192.0.2.7:443?encryption=none&type=tcp#far"); // an address that only WARP can reach
+        var settings = new AppSettings { SocksPort = ports[6], HttpPort = ports[7], DirectCountry = "" };
+        await using (await CoreProcess.StartAsync(Dir, ConfigBuilder.BuildCarrier(carrier, ports[4], ports[5], null), ports[5]))
+        await using (await CoreProcess.StartAsync(Dir, ConfigBuilder.Build(config, settings, ports[8], inside: ports[4]), ports[7]))
+            Assert.Equal(50_000, await SizeAsync(ports[7], "http://93.184.216.34/"));
+        foreach (var s in (Server[])[carrier, One($"dnstt://t.example.com?pubkey={Hex}"), config with { Network = "kcp" }])
+        {
+            Assert.False(ConfigBuilder.CanGoInside(s));
+            Assert.Throws<NotSupportedException>(() => ConfigBuilder.Build(s, settings, ports[8], inside: ports[4]));
+        }
+    }
+
+    [Fact]
     public async Task Makes_a_free_warp_account_and_finds_an_address()
     {
         var port = CoreProcess.FreePorts(1)[0];

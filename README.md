@@ -50,6 +50,8 @@ The TV file is 32-bit, because most TVs only run 32-bit apps. It also works on o
 
 **Free WARP:** in the add menu the app can make an anonymous WARP account for the device, after showing what that means and Cloudflare's terms. The private key stays on the device. It then tries several Cloudflare addresses and takes the first one that also holds for a few seconds. Many networks cut WireGuard off right after it begins; there the app makes the account anew for WARP's other way, which looks like any HTTPS connection. Where Cloudflare's address for accounts is blocked, a function of the database passes the request on (see [database](database/README.md)). This way of registering is not documented by Cloudflare for other programs and may stop working; existing configs are not affected.
 
+**Connect inside WARP** (settings, Network): another config is reached through WARP. Sites see the country of that config, and the own network sees only WARP. If WARP fails, nothing goes out directly. It does not work for DNS tunnels, mKCP, QUIC, the older Shadowsocks ciphers, and Hysteria2 with an unchecked certificate; the app says so.
+
 **Not supported:** Shadowsocks plugins, Hysteria2 obfs other than salamander, the extra encryption layer of trojan-go, AmneziaWG with changed packet headers, and DNS tunnels other than dnstt. These configs can be added, but they are disabled and the app says why. NPV Tunnel files (`npv`) are locked and only open in that app; V2Go recognises them and asks for the original link.
 
 If a link has `allowInsecure`, the core cannot use uTLS with it, so ordinary TLS is used.

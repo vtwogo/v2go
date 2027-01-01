@@ -180,6 +180,8 @@ public sealed partial class ServersPage : UserControl
         else await ImportAsync(url);
     }
 
+    public void GetWarpNow() => GetWarp(null, new());
+
     /// <summary>A free config from Cloudflare, or a better address for the one from before.</summary>
     async void GetWarp(object? sender, RoutedEventArgs e)
     {

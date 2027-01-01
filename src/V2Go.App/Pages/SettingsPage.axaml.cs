@@ -123,6 +123,17 @@ public sealed partial class SettingsPage : UserControl
     /// <summary>This link makes Telegram offer to use our proxy; the user confirms there.</summary>
     internal string TelegramLink => $"tg://socks?server=127.0.0.1&port={Settings.SocksPort}";
 
+    /// <summary>Needs a WARP to go through; without one it goes back and offers to make it.</summary>
+    async void InsideChanged(object? sender, RoutedEventArgs e)
+    {
+        if (InsideSwitch.IsChecked != true || Controller.AnyWarp is not null) return;
+        InsideSwitch.IsChecked = false;
+        var view = App.Current.View!;
+        if (!await view.AskAsync(Strings.Get("insideWarp"), Strings.Get("insideNoWarp"), Strings.Get("freeWarp"))) return;
+        view.Open(typeof(ServersPage));
+        (view.Page as ServersPage)?.GetWarpNow();
+    }
+
     void ShowShareGuide(object? sender, RoutedEventArgs e) => App.Current.View?.ShowDrawer(new ShareGuide());
 
     void ConnectTelegram(object? sender, RoutedEventArgs e)

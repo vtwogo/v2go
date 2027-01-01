@@ -136,6 +136,7 @@ async Task TourAsync()
     Rect Box(string name) { var x = Find<Control>(name); return new Rect(x.Bounds.Size).TransformToAABB(x.TransformToVisual(W())!.Value); }
     void Press(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, b));
 
+    if (args.ElementAtOrDefault(2) == "inside") { App.Current.ShowWindow(); await InsideWarpAsync(); return; }
     if (args.ElementAtOrDefault(2) == "warp") { App.Current.ShowWindow(); await c.ImportAsync("trojan://new@127.0.0.1:9#One"); await FreeWarpAsync(); return; }
     if (args.ElementAtOrDefault(2) == "tv") { App.Current.ShowWindow(); await c.ImportAsync("trojan://new@127.0.0.1:9#One"); foreach (var l in (string[])["en", "fa"]) { c.Settings.Language = l; c.Relocalize(); await TvNoticeAsync(); } return; } // only this part
     App.Current.ShowWindow();
@@ -652,10 +653,53 @@ async Task TourAsync()
     var top = list.List.Items.Take(2).ToList();
     Check("what was added last is on top and in view", top[0] is ServerGroup { Subscription: null } && top[1] is ServerRow { Item.Name: "Just added" } && list.Search.Text == "" && list.List.ContainerFromIndex(1) is { } topRow
         && topRow.TranslatePoint(default, list.List)!.Value.Y is >= 0 and < 200 && c.Groups[1].Subscription?.Name == "Long", c.Servers[0].Name); Shot("newest");
+    await InsideWarpAsync();
     await TvNoticeAsync();
 #if !MACOS
     Check("system proxy restored", ProxyState() == proxyBefore, ProxyState());
 #endif
+    // Another config can be reached through WARP. What can't be done that way must not go out directly.
+    async Task InsideWarpAsync()
+    {
+        var was = Strings.Language; List<string> bad = [];
+        await c.DisconnectAsync(); (c.Data.Servers, c.Data.WarpId, c.Settings.InsideWarp) = ([], null, false); c.Relocalize();
+        await c.ImportAsync("vless://b831381d-6324-4d53-ad4f-8cda48b30811@127.0.0.1:9?encryption=none&type=tcp#Far");
+        foreach (var l in Strings.Languages.Select(x => x.Code).Append("fa"))
+        {
+            Strings.Use(l); W().View.Root.FlowDirection = Strings.Direction; W().View.Open(typeof(HomePage)); await Settle(60); W().View.Open(typeof(SettingsPage)); await Settle(250);
+            var page = (SettingsPage)W().View.Page!; page.InsideRow.BringIntoView(); await Settle(100); page.Scroller.Offset += new Vector(0, 260); await Settle(150);
+            if (l is "fa" or "en") Shot("inside-" + l);
+            if (page.InsideRow.Title != Strings.Get("insideWarp") || page.InsideRow.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Bounds.Width > 0 && t.TextLayout.Width > t.Bounds.Width + 1) || Box("InsideSwitch").Intersects(new Rect(0, 0, 1, 1))) bad.Add(l);
+        }
+        Check("the switch for going inside WARP fits in every language", bad.Count == 0, string.Join(" ", bad));
+        var settings = (SettingsPage)W().View.Page!;
+        settings.InsideSwitch.IsChecked = true; Press(settings.InsideSwitch); await Settle(700);
+        Check("without WARP it goes back and offers to make one", !c.Settings.InsideWarp && settings.InsideSwitch.IsChecked == false && Find<TextBlock>("SheetTitle").Text == Strings.Get("insideWarp") && (string)Find<Button>("SheetOk").Content! == Strings.Get("freeWarp")); Shot("inside-ask");
+        Press(Find<Button>("SheetOk")); await Settle(900);
+        Check("which leads to the free WARP", W().View.Page is ServersPage && Find<TextBlock>("SheetTitle").Text == Strings.Get("freeWarp") && Find<TextBlock>("WarpAbout").IsEffectivelyVisible);
+        W().KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None); await Settle(600);
+        c.Settings.InsideWarp = true; notices.Clear();
+        await c.ConnectAsync(false); await Settle(200);
+        Check("and nothing connects directly when WARP is missing", !c.IsConnected && notices.Any(n => n.Contains(Strings.Get("insideNoWarp"))), string.Join(" | ", notices));
+        using var key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        var far = c.Servers[0];
+        await c.ImportAsync($"masque://{Uri.EscapeDataString(Convert.ToBase64String(key.ExportECPrivateKey()))}@127.0.0.1:9?publickey={Uri.EscapeDataString(Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()))}&address=172.16.0.2#WARP");
+        far = c.Servers.First(s => s.Name == "Far"); await c.SelectAsync(far);
+        int Helpers() => System.Diagnostics.Process.GetProcessesByName("masque").Length; var before = Helpers();
+        await c.ConnectAsync(false); await Settle(400);
+        Check("with one, WARP runs beside the connection", c.IsConnected && Helpers() == before + 1, $"{c.StatusText} {Helpers()} {string.Join(" | ", notices)}");
+        await c.DisconnectAsync(); await Settle(300);
+        Check("and ends with it", !c.IsConnected && Helpers() == before);
+        await c.PingAsync(c.Servers); await Settle(200);
+        Check("the ping goes the same way and leaves nothing behind", far.Failed && !far.IsTesting && Helpers() == before);
+        await c.ImportAsync("vless://b831381d-6324-4d53-ad4f-8cda48b30811@127.0.0.1:9?encryption=none&type=kcp#Kcp"); await c.SelectAsync(c.Servers.First(s => s.Name == "Kcp")); notices.Clear();
+        await c.ConnectAsync(false); await Settle(200);
+        Check("what can't go inside is refused", !c.IsConnected && notices.Any(n => n.Contains(Strings.Get("insideCant"))), string.Join(" | ", notices));
+        c.Settings.InsideWarp = false; await c.SelectAsync(c.Servers.First(s => s.Name == "WARP")); await c.ConnectAsync(false); await Settle(200); c.Settings.InsideWarp = true;
+        Check("WARP alone promises no other country", AppController.ShieldFor(true, "", true) == Strings.Get("ipWarp") && AppController.ShieldFor(true, "") == Strings.Get("ipHidden") && c.IsConnected);
+        await c.DisconnectAsync(); c.Settings.InsideWarp = false; Strings.Use(was); W().View.Root.FlowDirection = Strings.Direction; W().View.Open(typeof(HomePage)); await Settle(300);
+    }
+
     // The free WARP says first what it is, and only then makes an account.
     async Task FreeWarpAsync()
     {

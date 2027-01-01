@@ -106,6 +106,8 @@ public sealed class AppSettings
     public bool SetSystemProxy { get; set; } = true;
     /// <summary>Carry the traffic of the whole computer, see <see cref="Tunnel"/>, instead of setting the system proxy.</summary>
     public bool FullTunnel { get; set; } = true;
+    /// <summary>Reach the server through WARP, see <see cref="ConfigBuilder.BuildCarrier"/>.</summary>
+    public bool InsideWarp { get; set; }
     public bool AutoSelectFastest { get; set; }
     public bool ConnectOnLaunch { get; set; }
     /// <summary>Be part of the number of users, see <see cref="UsageCount"/>.</summary>
