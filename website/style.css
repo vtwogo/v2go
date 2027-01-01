@@ -178,6 +178,10 @@ h1{margin:0 auto;max-width:15em;color:#fff;font-size:clamp(35px,5vw,70px);font-w
 summary{display:flex;align-items:center;gap:16px;min-height:68px;padding-block:14px;font-size:18px;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{content:"";flex:none;width:11px;height:11px;margin-inline-start:auto;margin-inline-end:6px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}[open]>summary::after{transform:rotate(225deg)}
 .faq p{padding:0 0 24px;max-width:62ch}
+.first{margin-top:16px;padding:6px 26px;background:#070b08f2;border-color:#2a4433}.first summary{justify-content:flex-start;min-height:72px}.first summary .os{width:26px;height:26px;flex:none}.first>p{padding:0 0 22px;max-width:72ch}.first>.chip{font-size:15px}
+.first ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0 0 22px;list-style:none;counter-reset:step}.first li{counter-increment:step;padding:20px;border-radius:20px;background:#ffffff08;border:1px solid var(--line)}
+.first li::before{content:counter(step);display:grid;place-items:center;width:30px;height:30px;margin-bottom:14px;border-radius:50%;background:#5fdc8426;color:var(--green);font-weight:650}.first li b,.first li span{display:block}.first li span{margin-top:5px;color:var(--soft);line-height:1.6}
+@media(max-width:860px){.first{padding-inline:20px}.first ol{grid-template-columns:minmax(0,1fr)}}
 footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:30px 44px}footer p{font-size:15px}
 
 .hold header *,.hold .hero::before,.hold nav{animation-play-state:paused}

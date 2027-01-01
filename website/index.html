@@ -48,7 +48,7 @@
     <h1 data-t="lead">Paste your config and connect</h1>
     <p class="sub" data-t="sub">A simple V2Ray and Xray client for Android, Windows and Mac</p>
     <div class="picks">
-      <a class="pick" data-os="mac" aria-disabled="true"><svg class="os" aria-hidden="true"><use href="#i-mac"/></svg><span><b>Mac</b><small data-t="soon">Coming soon</small></span><em data-t="mine">Your current device</em></a>
+      <a class="pick" data-os="mac" href="#download"><svg class="os" aria-hidden="true"><use href="#i-mac"/></svg><span><b>Mac</b><small data-t="dl">Download</small></span><em data-t="mine">Your current device</em></a>
       <a class="pick" data-os="windows" href="#download"><svg class="os" aria-hidden="true"><use href="#i-windows"/></svg><span><b>Windows</b><small data-t="dl">Download</small></span><em data-t="mine">Your current device</em></a>
       <a class="pick" data-os="android" href="#download"><svg class="os" aria-hidden="true"><use href="#i-android"/></svg><span><b>Android</b><small data-t="dl">Download</small></span><em data-t="mine">Your current device</em></a>
       <a class="pick" data-os="linux" aria-disabled="true"><svg class="os" aria-hidden="true"><use href="#i-linux"/></svg><span><b>Linux</b><small data-t="soon">Coming soon</small></span><em data-t="mine">Your current device</em></a>
@@ -199,8 +199,9 @@
 <section class="wrap" id="changes">
   <div class="head"><h2 data-t="nLog">What’s new</h2></div>
   <div class="log">
-    <article><div><b data-t="next">Next</b></div><ul><li data-t="n4">Mac</li><li data-t="n3">Linux</li></ul></article>
-    <article><div><b dir="ltr">1.0.5</b><em data-t="latest">Latest</em></div><ul><li data-t="u1">Free WARP: connect without a config, with an anonymous account</li><li data-t="u2">WireGuard and WARP configs</li><li data-t="u3">DNS tunnels with dnstt, for when little else gets through</li></ul></article>
+    <article><div><b data-t="next">Next</b></div><ul><li data-t="n3">Linux</li></ul></article>
+    <article><div><b dir="ltr">1.0.6</b><em data-t="latest">Latest</em></div><ul><li data-t="r1">Connect inside WARP: your config goes through WARP, and sites see the country of your config</li><li data-t="r2">Mac downloads on this page, with a guide for the first start</li></ul></article>
+    <article><div><b dir="ltr">1.0.5</b></div><ul><li data-t="u1">Free WARP: connect without a config, with an anonymous account</li><li data-t="u2">WireGuard and WARP configs</li><li data-t="u3">DNS tunnels with dnstt, for when little else gets through</li></ul></article>
     <article><div><b dir="ltr">1.0.4</b></div><ul><li data-t="z1">The app tells you when a new version is ready, with a button to download it</li></ul></article>
     <article><div><b dir="ltr">1.0.3</b></div><ul><li data-t="y1">When you type an 8-letter code, capitals and the dash come by themselves</li><li data-t="y3">The “not responding” message goes away as soon as sites open again</li><li data-t="y4">A clearer sharing guide: with a hotspot, or on the same Wi-Fi</li><li data-t="y2">8-letter codes have a new home: both devices need version 1.0.3</li></ul></article>
     <article><div><b dir="ltr">1.0.2</b></div><ul><li data-t="x1">On Mac, sites of your country open quickly again</li></ul></article>
@@ -241,7 +242,7 @@
     <div class="head"><h2 data-t="dlT">Install V2Go</h2></div>
     <div class="grid five">
       <article class="card os" data-os="mac">
-        <svg class="os" aria-hidden="true"><use href="#i-mac"/></svg><h3>Mac</h3><p data-t="ioP">We are working on it</p>
+        <svg class="os" aria-hidden="true"><use href="#i-mac"/></svg><h3>Mac</h3><p data-t="maP">macOS 14 or later</p>
         <div class="gets" data-files="mac-arm mac-intel"></div>
       </article>
       <article class="card os" data-os="windows">
@@ -261,6 +262,16 @@
         <div class="gets"></div>
       </article>
     </div>
+    <details class="card first" id="macFirst">
+      <summary><svg class="os" aria-hidden="true"><use href="#i-mac"/></svg><span data-t="mfT">Opening V2Go on a Mac for the first time</span></summary>
+      <p data-t="mfP">V2Go is not registered with Apple, so macOS refuses it at first and you allow it yourself. After an update it may ask again.</p>
+      <ol>
+        <li><b data-t="m1">Open it once</b><span data-t="m1p">Unpack the file, move V2Go to Applications and open it. macOS refuses; press Done.</span></li>
+        <li><b data-t="m2">Allow it</b><span data-t="m2p">Go to System Settings › Privacy &amp; Security, scroll down and press Open Anyway.</span></li>
+        <li><b data-t="m3">Confirm</b><span data-t="m3p">Enter your Mac password. From then on V2Go opens like any other app.</span></li>
+      </ol>
+      <p class="chip" data-t="mfC">Which chip? Apple menu › About This Mac: M1 or later is the Apple chip, anything with Intel is the Intel chip.</p>
+    </details>
   </div>
 </section>
 </main>

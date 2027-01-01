@@ -1,10 +1,10 @@
 'use strict';
 {
 // The files of the newest release on GitHub. Without an address, the button says "coming soon".
-// A Mac refuses to open the app until Apple has checked it, so its files are not offered yet: V2Go-mac-apple.zip and V2Go-mac-intel.zip.
+// Apple has not checked the app, so a Mac opens it only after its owner has allowed it once; the guide under the cards says how.
 const LATEST = 'https://github.com/vtwogo/v2go/releases/latest/download/';
 const FILES = {
-  'mac-arm': '', 'mac-intel': '',
+  'mac-arm': LATEST + 'V2Go-mac-apple.zip', 'mac-intel': LATEST + 'V2Go-mac-intel.zip',
   'windows-x64': LATEST + 'V2Go-windows-x64.zip', 'windows-arm': '',
   'android-phone': LATEST + 'V2Go-android-arm64.apk', 'android-tv': LATEST + 'V2Go-android-tv.apk',
 };
@@ -525,7 +525,10 @@ for (const card of all('article.os')) {
   }
 }
 spoken.push(() => { for (const e of all('.pick b,article.os h3')) e.textContent = named(e.closest('[data-os]').dataset.os); });
-const wait = ['iphone', 'linux', 'mac'].includes(mine);
+const wait = ['iphone', 'linux'].includes(mine);
+// The guide for the first start is open for those on a Mac, and for everyone who takes its file.
+const guide = $('macFirst'); guide.open = mine === 'mac';
+for (const a of all('[data-files^=mac] a')) a.addEventListener('click', () => { guide.open = true; guide.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' }); });
 if (mine) $('navGet').querySelector('use').setAttribute('href', '#i-' + mine);
 if (FIRST[mine]) $('navGet').href = FIRST[mine];
 if (REPO) for (const e of all('[data-repo]')) { e.href = REPO.replace(/\/$/, '') + e.dataset.repo; e.hidden = $('source').hidden = false; }
